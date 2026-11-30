@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoredCoat.cz</title>
+<meta name="description" content="Doména Matěje Janků. Projekty, pokusy a interaktivní věci, které se jinam nevešly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f1ea;--ink:#16181c;--soft:#5c5f66;--line:#16181c;--card:#fffdf8;--acc:#ff2e7e;--dot:rgba(22,24,28,.13)}
+@media(prefers-color-scheme:dark){:root{--bg:#121418;--ink:#ecebe6;--soft:#9a9ca3;--line:#ecebe6;--card:#1a1d22;--dot:rgba(236,235,230,.12)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:22px 22px}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(18px,5vw,48px) 40px}
+.prompt{font-size:14px;color:var(--soft);margin:0 0 18px}
+.prompt b{color:var(--acc);font-weight:500}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+h1{font-size:clamp(34px,7vw,64px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+h1 .dim{font-weight:400;color:var(--soft)}
+.cur{display:inline-block;width:.55em;height:.9em;background:var(--acc);margin-left:.08em;vertical-align:-.06em;animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.by{margin:12px 0 0;font-size:15px;color:var(--soft)}
+.by span{color:var(--ink)}
+.art{width:clamp(130px,22vw,210px);aspect-ratio:1/1;display:block}
+h2{font-size:22px;font-weight:500;margin:clamp(40px,7vw,64px) 0 18px;display:flex;align-items:center;gap:14px}
+h2::after{content:"";flex:1;height:2px;background:var(--line);opacity:.85}
+.list{display:grid;gap:18px}
+.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;background:var(--card);border:2px solid var(--line);padding:20px 22px;box-shadow:6px 6px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-within{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--acc)}
+.card h3{margin:0;font-size:clamp(22px,3.6vw,30px);font-weight:500;letter-spacing:-.01em}
+.card h3 a{text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0}
+.card p{margin:6px 0 0;color:var(--soft);font-size:14.5px;max-width:60ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{font-size:12px;border:1px solid var(--soft);color:var(--soft);padding:1px 8px}
+.acts{display:flex;flex-direction:column;gap:8px;align-items:stretch;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:14px;font-weight:500;padding:9px 14px;border:2px solid var(--line);min-height:44px;background:var(--bg);white-space:nowrap}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:var(--bg)}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.main:hover,.btn.main:focus-visible{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn svg{width:18px;height:18px;flex:none}
+.card.soon{border-style:dashed;box-shadow:none;background:transparent}
+.card.soon:hover{transform:none;box-shadow:none}
+.card.soon h3{color:var(--soft)}
+footer{margin-top:clamp(48px,8vw,80px);padding-top:16px;border-top:2px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr)}.art{width:120px;grid-row:1;justify-self:start}.card{grid-template-columns:minmax(0,1fr)}.acts{flex-direction:row;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}.card{transition:none}.card:hover{transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="prompt"><b>~</b> $ cd boredcoat.cz</p>
+<header>
+<div>
+<h1>Doména<br>BoredCoat<span class="dim">.cz</span><span class="cur" aria-hidden="true"></span></h1>
+<p class="by">Vytvořil: <span>Matěj Janků</span></p>
+</div>
+<canvas class="art" id="art" aria-hidden="true"></canvas>
+</header>
+
+<h2>obsah</h2>
+<div class="list">
+<article class="card soon">
+<div>
+<h3>fázové rovnováhy_</h3>
+<p>Interaktivní 3D fázové diagramy. Připravuje se.</p>
+<div class="tags"><span>3D</span><span>interaktivní</span><span>fyzikální chemie</span></div>
+</div>
+</article>
+<article class="card soon">
+<div>
+<h3>další projekt_</h3>
+<p>Zatím prázdno. Doména je připravená na další věci.</p>
+</div>
+</article>
+</div>
+
+<footer><span>© 2026 Matěj Janků</span><span>boredcoat.cz · hostováno na GitHub Pages</span></footer>
+</div>
+<script>
+(()=>{const cv=document.getElementById('art');if(!cv)return;const ctx=cv.getContext('2d');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S=Math.sqrt(3)/2,H=Math.sqrt(2/3);const V=[[-0.5,-H/3,S/3],[0.5,-H/3,S/3],[0,-H/3,-2*S/3],[0,2*H/3,0]];const E=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];const N=['A','B','C','D'];
+let W=0,th=0.6,last=0;const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const size=()=>{const r=cv.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);W=r.width;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);};
+const proj=p=>{const c=Math.cos(th),s=Math.sin(th);let x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c,y=p[1];const t=-0.32,ct=Math.cos(t),st=Math.sin(t);const y2=y*ct-z*st,z2=y*st+z*ct;const k=W*0.62/(2.6+z2);return [W/2+x*k*2.6,W*0.52-y2*k*2.6,z2];};
+const draw=()=>{const ink=css('--ink')||'#16181c',acc=css('--acc')||'#ff2e7e';ctx.clearRect(0,0,W,W);const P=V.map(proj);
+ctx.lineWidth=2;ctx.strokeStyle=ink;ctx.lineCap='round';
+for(const [a,b] of E){const back=(P[a][2]+P[b][2])/2>0.25;ctx.save();if(back){ctx.setLineDash([4,5]);ctx.globalAlpha=0.5;}ctx.beginPath();ctx.moveTo(P[a][0],P[a][1]);ctx.lineTo(P[b][0],P[b][1]);ctx.stroke();ctx.restore();}
+const c=[0,1,2].map(d=>(V[0][d]+V[1][d]+V[2][d]+V[3][d])/4);const q=proj([c[0]+0.06,c[1]-0.04,c[2]+0.05]);ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fillStyle=acc;ctx.fill();
+ctx.font='500 13px "JetBrains Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink;P.forEach((p,i)=>{const dx=p[0]-W/2,dy=p[1]-W*0.52,l=Math.hypot(dx,dy)||1;ctx.fillText(N[i],p[0]+dx/l*14,p[1]+dy/l*14);});};
+const loop=t=>{const dt=Math.min(0.05,(t-(last||t))/1000);last=t;th+=dt*0.35;draw();if(!reduce&&visible)requestAnimationFrame(loop);else last=0;};
+let visible=true;size();draw();new ResizeObserver(()=>{size();draw();}).observe(cv);
+if(!reduce){requestAnimationFrame(loop);if('IntersectionObserver' in window)new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!visible){visible=true;requestAnimationFrame(loop);}visible=v;}).observe(cv);}
+matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);})();
+</script>
+</body>
+</html>
