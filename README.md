@@ -11,5 +11,3 @@ Osobní web Matěje Janků. Úvodní stránka domény [boredcoat.cz](https://bor
 | `README.md` | tento popis |
 
 Další projekty se budou přidávat jako podsložky, např. `boredcoat.cz/nazev-projektu/`.
-
-
