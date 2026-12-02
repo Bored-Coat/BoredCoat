@@ -2,6 +2,17 @@
 
 Osobní web Matěje Janků. Úvodní stránka domény [boredcoat.cz](https://boredcoat.cz), hostovaná na GitHub Pages.
 
+## Obsah
+
+- [Struktura](#struktura)
+- [Projekty](#projekty)
+  1. [4D generátor](#p-bilayer-gcode) · [otevřít](https://boredcoat.cz/bilayer-gcode/) · [složka](bilayer-gcode/)
+     - [Using it](#p-bilayer-gcode-using)
+     - [Files](#p-bilayer-gcode-files)
+     - [What the G-code assumes](#p-bilayer-gcode-assumes)
+     - [Changing the code](#p-bilayer-gcode-code)
+     - [Licence](#p-bilayer-gcode-licence)
+
 ## Struktura
 
 | Soubor | Účel |
@@ -9,6 +20,103 @@ Osobní web Matěje Janků. Úvodní stránka domény [boredcoat.cz](https://bor
 | `index.html` | úvodní stránka (jeden soubor, bez závislostí) |
 | `CNAME` | vlastní doména pro GitHub Pages, **nemazat** |
 | `README.md` | tento popis |
-| `bilayer-gcode/` | 4D generátor: G-code pro dvouvrstvé hydrogelové pásky (CELLINK BIO X), běží na `boredcoat.cz/bilayer-gcode/` |
+| [`bilayer-gcode/`](bilayer-gcode/) | [4D generátor](#p-bilayer-gcode): G-code pro dvouvrstvé hydrogelové pásky (CELLINK BIO X), běží na `boredcoat.cz/bilayer-gcode/` |
 
-Další projekty se přidávají jako podsložky, např. `boredcoat.cz/nazev-projektu/`.
+Další projekty se přidávají jako podsložky, např. `boredcoat.cz/nazev-projektu/`. Každý nový projekt dostane řádek v tabulce, položku v obsahu a vlastní sekci pod [Projekty](#projekty).
+
+## Projekty
+
+Popisy převzaté z README jednotlivých projektů, v pořadí jako na úvodní stránce.
+
+<a name="p-bilayer-gcode"></a>
+
+### 1. 4D generátor
+
+[Otevřít na webu](https://boredcoat.cz/bilayer-gcode/) · složka [`bilayer-gcode/`](bilayer-gcode/) · [původní README](bilayer-gcode/README.md)
+
+**Bilayer strip G-code for the CELLINK BIO X**
+
+G-code for two-material 4D hydrogel bilayer strips on the BIO X pneumatic printheads. Each
+material prints as one uninterrupted extrusion: lead-in lines on the bed, then its layers with
+the Z step taken while still extruding, then a tail off the end. The valve opens and closes
+only outside the strip, and the only interruption inside a two-material strip is the
+printhead switch.
+
+The page also prints a **speed ladder**: lines at different speeds at one fixed pressure. You
+enter the measured widths and it works out the speed for your target line width.
+
+![The page with the default 0/90/90/0 strip](bilayer-gcode/screenshot.png)
+
+<a name="p-bilayer-gcode-using"></a>
+
+#### Using it
+
+- **Online:** [boredcoat.cz/bilayer-gcode/](https://boredcoat.cz/bilayer-gcode/).
+- **Offline:** open `bilayer-gcode/index.html` in any browser. It is one self-contained file and
+  loads nothing from the internet.
+- **Keeping settings:** the page address always holds the current settings, so a bookmark or a
+  shared link brings them back. The browser also remembers the last settings, and
+  *Save settings file* writes them to a JSON file for your lab notebook.
+
+<a name="p-bilayer-gcode-files"></a>
+
+#### Files
+
+| File | What it is |
+|---|---|
+| [`index.html`](bilayer-gcode/index.html) | The whole web page: generator, preview, numbers. No build step, no dependencies. |
+| [`bilayer_strip_biox.py`](bilayer-gcode/bilayer_strip_biox.py) | The same generator as a [FullControl](https://github.com/FullControlXYZ/fullcontrol) Python script (`pip install fullcontrol`). Same G-code for the same settings. |
+| [`tests/`](bilayer-gcode/tests/) | Checks that the page and the script still write identical G-code (needs Node.js). |
+| [`screenshot.png`](bilayer-gcode/screenshot.png) | The picture above. |
+
+*Na boredcoat.cz běží jako podsložka tohoto repozitáře, takže vlastní repozitář ani nastavení DNS nepotřebuje. Obecný návod na zveřejnění pod jinou doménou je v [původním README](bilayer-gcode/README.md).*
+
+<a name="p-bilayer-gcode-assumes"></a>
+
+#### What the G-code assumes
+
+- `G1 … E1` opens the valve of a pneumatic printhead for that move; `G1` without `E` is a travel
+  move. `T0`, `T1` and `T2` select printheads 1, 2 and 3. Units are mm, coordinates absolute.
+- X0 Y0 is the point calibrated on the BIO X, and the strip is centred there unless you set an
+  offset. Z0 is the nozzle touching the surface.
+- Pressure is not in the G-code; it is set on the printer.
+- Dry-run once without a cartridge before the first real print.
+
+<a name="p-bilayer-gcode-code"></a>
+
+#### Changing the code
+
+The generator in `index.html` sits between `// <generator>` and `// </generator>` and is a line
+by line port of `bilayer_strip_biox.py`, down to Python's rounding. If you change the toolpath
+in one, change the other the same way and run:
+
+```
+python bilayer-gcode/tests/check_same_gcode.py
+```
+
+It compares both on a few hundred settings, including rounding edge cases, and exits with an
+error if any G-code differs. If you only ever use one of the two, you can delete the other and
+the `tests` folder.
+
+| Page setting | Python parameter |
+|---|---|
+| Length, Width | `LENGTH`, `WIDTH` |
+| Line width, Infill, Shift every other layer | `LINE_WIDTH`, `INFILL`, `STAGGER` |
+| Layer height, First layer nozzle height | `LAYER_HEIGHT`, `FIRST_LAYER_Z` |
+| Layer stack | `LAYERS` |
+| Materials: printhead, speed, lead-in | `MATERIALS` (`tool`, `speed`, `lead_in`) |
+| Gap from strip to lead-in, Lead-in pass spacing | `LEAD_IN_OFFSET`, `LEAD_IN_PITCH` |
+| Tail past the last line, Move after the valve closes | `LEAD_OUT`, `WIPE` |
+| Strip centre, Travel speed, Safe height | `CENTER`, `TRAVEL_SPEED`, `Z_SAFE` |
+| Start and end G-code, Keep comments | `START_GCODE`, `END_GCODE`, `COMMENTS` |
+| Speed ladder settings | `LADDER_MATERIAL`, `LADDER_SPEEDS`, `LADDER_LINE_LENGTH`, `LADDER_PITCH` |
+| Swelling strain difference, Modulus ratio | `MISMATCH_STRAIN`, `E_RATIO` |
+
+<a name="p-bilayer-gcode-licence"></a>
+
+#### Licence
+
+No licence is set yet. If others should be able to reuse this, add a `LICENSE` file
+(*Add file → Create new file*, name it `LICENSE`, and GitHub offers templates such as MIT).
+
+[↑ zpět na obsah](#obsah)
