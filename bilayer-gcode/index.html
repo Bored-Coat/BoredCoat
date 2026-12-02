@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilayer strip G-code for BIO X</title>
+<meta name="description" content="Continuous-extrusion G-code for two-material 4D hydrogel bilayer strips on the CELLINK BIO X, generated in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 19Q16 5 28 19' stroke='%23257de0' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 26Q16 12 28 26' stroke='%23f47230' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root {
+  color-scheme: light;
+  --page: #eceff1;
+  --surface: #ffffff;
+  --surface-2: #f4f6f7;
+  --ink: #191919;
+  --ink-2: #5b6167;
+  --ink-3: #868c92;
+  --hair: rgba(11, 11, 11, 0.11);
+  --hair-2: rgba(11, 11, 11, 0.22);
+  --grid: #e9ebec;
+  --axis: #c2c2c2;
+  --mat-a: #257de0;
+  --mat-b: #f47230;
+  --mat-c: #00b894;
+  --open: #0aac23;
+  --close: #dc3c3d;
+  --warn: #c58a00;
+  --err: #b42323;
+  --err-bg: #fdeeee;
+  --focus: #6a4ce2;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --tech: Bahnschrift, "DIN Alternate", "D-DIN", "DIN 2014", Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --code: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #101112;
+    --surface: #191919;
+    --surface-2: #212223;
+    --ink: #ececec;
+    --ink-2: #a4a9ad;
+    --ink-3: #7c8186;
+    --hair: rgba(255, 255, 255, 0.09);
+    --hair-2: rgba(255, 255, 255, 0.2);
+    --grid: #262829;
+    --axis: #474a4d;
+    --mat-a: #338ced;
+    --mat-b: #e76624;
+    --mat-c: #00a888;
+    --warn: #e0a630;
+    --err: #f08a8a;
+    --err-bg: #2e1b1b;
+    --focus: #9887ef;
+  }
+}
+
+html, body { margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.45 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- header ---------- */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hair);
+}
+.brand h1 { margin: 0; font: 600 21px/1.15 var(--tech); letter-spacing: 0.005em; }
+.brand p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+.brand .back { display: inline-block; margin: 0 0 2px; color: var(--ink-2); font-size: 12.5px; text-decoration: none; }
+.brand .back:hover { color: var(--ink); text-decoration: underline; }
+footer .by { color: var(--ink); }
+footer a { color: inherit; }
+.top .mode { margin-left: auto; }
+.top-actions { display: flex; align-items: center; gap: 12px; }
+.status { color: var(--ink-2); font-size: 13px; }
+.status:empty { display: none; }
+
+/* ---------- controls ---------- */
+.seg { display: inline-flex; border: 1px solid var(--hair-2); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.seg > button { border: 0; background: none; padding: 6px 12px; cursor: pointer; color: var(--ink-2); }
+.seg > button + button { border-left: 1px solid var(--hair-2); }
+.seg > button:hover { color: var(--ink); background: var(--surface-2); }
+.seg > button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg.tiny > button { padding: 2px 8px; font-size: 13px; min-width: 28px; }
+.seg.mats > button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--mc) 24%, var(--surface));
+  color: var(--ink); font-weight: 650;
+  box-shadow: inset 0 -3px 0 var(--mc);
+}
+.btn { border: 1px solid var(--hair-2); background: var(--surface); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 600; }
+.btn.primary:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.icon { border: 0; background: none; width: 26px; height: 26px; border-radius: 5px; cursor: pointer; color: var(--ink-2); }
+.icon:hover { background: var(--surface-2); color: var(--ink); }
+.icon:disabled { opacity: 0.3; cursor: default; background: none; }
+
+/* ---------- layout ---------- */
+.layout { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); align-items: start; }
+.params {
+  position: sticky; top: var(--top-h, 62px);
+  max-height: calc(100vh - var(--top-h, 62px)); overflow: auto;
+  background: var(--surface); border-right: 1px solid var(--hair);
+  padding: 2px 18px 32px;
+}
+.view { padding: 18px 22px 40px; min-width: 0; }
+
+/* ---------- parameter column ---------- */
+.params section { padding: 14px 0 16px; border-top: 1px solid var(--hair); }
+.params section:first-child { border-top: 0; }
+.params h2 { margin: 0 0 8px; font: 600 15px/1.2 var(--tech); }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; column-gap: 10px; padding: 3px 0; }
+.field.wide, .field.code, .field.check { grid-template-columns: 1fr; }
+.field.wide > label, .field.code > label { margin-bottom: 3px; }
+.field.check label { display: flex; gap: 8px; align-items: center; }
+.inp { display: flex; align-items: center; border: 1px solid var(--hair-2); border-radius: 5px; background: var(--surface); }
+.inp:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.inp input, .inp select { flex: 1; min-width: 0; border: 0; background: none; padding: 5px 7px; text-align: right; font-variant-numeric: tabular-nums; }
+.inp input[type="text"] { text-align: left; }
+.inp input:focus, .inp select:focus { outline: none; }
+.inp .u { padding-right: 8px; color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+.inp.bad { border-color: var(--err); background: var(--err-bg); }
+.hint { margin: 3px 0 4px; color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+.field .hint { grid-column: 1 / -1; }
+.field.code textarea {
+  width: 100%; min-height: 62px; resize: vertical;
+  border: 1px solid var(--hair-2); border-radius: 5px; background: var(--surface-2);
+  padding: 6px 8px; font: 12.5px/1.45 var(--code);
+}
+
+.stack { list-style: none; margin: 4px 0 6px; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.stack li {
+  display: grid; grid-template-columns: 22px auto auto 1fr; align-items: center; gap: 8px;
+  padding: 4px 4px 4px 8px;
+  border-left: 5px solid var(--m);
+  background: color-mix(in srgb, var(--m) 9%, var(--surface));
+  border-radius: 2px 5px 5px 2px;
+}
+.stack .num { font: 600 13px var(--tech); color: var(--ink-2); text-align: right; }
+.stack .acts { justify-self: end; display: flex; gap: 1px; }
+.stack-end { color: var(--ink-3); font-size: 12px; }
+.builder { margin-top: 12px; padding: 10px 10px 12px; border: 1px dashed var(--hair-2); border-radius: 6px; display: grid; gap: 7px; font-size: 13px; }
+.builder h3 { margin: 0; font: 600 13px var(--tech); }
+.builder .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.builder input, .builder select { border: 1px solid var(--hair-2); border-radius: 5px; background: var(--surface); padding: 3px 6px; }
+.builder input { width: 52px; text-align: right; }
+
+table.mats { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.mats col.c-mat { width: 34px; }
+table.mats col.c-head { width: 64px; }
+table.mats th { font-weight: 500; color: var(--ink-2); font-size: 12px; text-align: left; padding: 0 0 4px 6px; }
+table.mats td { padding: 3px 0 3px 6px; }
+table.mats th[scope="row"] { padding-left: 0; }
+table.mats tr.unused { opacity: 0.5; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--tech); color: var(--ink); white-space: nowrap; }
+.chip i { width: 12px; height: 12px; border-radius: 3px; background: var(--m); }
+.chip small { font: 400 11px var(--ui); color: var(--ink-3); }
+.settings-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.linkout { width: 100%; margin-top: 8px; padding: 5px 7px; border: 1px solid var(--hair-2); border-radius: 5px; background: var(--surface-2); font: 12px var(--code); }
+
+/* ---------- view ---------- */
+.errors { border: 1px solid var(--err); background: var(--err-bg); border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; }
+.errors p { margin: 0 0 4px; font-weight: 600; }
+.errors ul { margin: 0; padding-left: 18px; }
+
+.plate { background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; overflow: hidden; }
+.plate.stale { opacity: 0.45; }
+.plate-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--hair); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw { width: 18px; height: 6px; border-radius: 3px; background: var(--m); }
+.legend .sw.pale { opacity: 0.45; }
+.legend .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--open); }
+.legend .sq { width: 9px; height: 9px; background: var(--close); }
+.legend .dash { width: 18px; border-top: 1.5px dashed var(--ink-3); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; }
+.tools label { display: inline-flex; align-items: center; gap: 6px; }
+.tools select { border: 1px solid var(--hair-2); border-radius: 5px; background: var(--surface); padding: 3px 6px; }
+.canvas-wrap { position: relative; height: clamp(280px, 52vh, 600px); touch-action: none; }
+#cv { display: block; cursor: grab; }
+#cv.drag { cursor: grabbing; }
+.coords {
+  position: absolute; right: 10px; top: 8px; padding: 1px 6px; border-radius: 4px;
+  font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--surface) 85%, transparent); pointer-events: none;
+}
+.play { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-top: 1px solid var(--hair); }
+.play input[type="range"] { flex: 1 1 200px; accent-color: var(--ink); }
+.play select { border: 1px solid var(--hair-2); border-radius: 5px; background: var(--surface); padding: 3px 6px; }
+.ptime { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; min-width: 9ch; text-align: right; }
+.nowline { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 0 12px 10px; min-height: 1.5em; font-size: 12.5px; color: var(--ink-2); }
+.nowline code { font: 12.5px var(--code); color: var(--ink); }
+
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 32px; margin-top: 18px; }
+.ro { padding: 14px 0 18px; border-top: 1px solid var(--hair-2); min-width: 0; }
+.ro h2 { margin: 0 0 10px; font: 600 16px/1.2 var(--tech); }
+.ro p { margin: 0 0 8px; }
+.fine { color: var(--ink-2); font-size: 12px; }
+.bend svg { display: block; width: 100%; height: auto; max-height: 200px; margin-bottom: 8px; }
+.bend .field { max-width: 420px; }
+.xs figure { margin: 0 0 10px; }
+.xs svg { display: block; max-width: 100%; height: auto; }
+.xs figcaption { color: var(--ink-2); font-size: 12px; margin-top: 3px; }
+.xs text { font: 10px var(--ui); fill: var(--ink-3); }
+
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0 0 12px; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+table.mt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+table.mt th { font-weight: 500; color: var(--ink-2); text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--hair-2); vertical-align: bottom; }
+table.mt td { text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+table.mt th:first-child, table.mt td:first-child { text-align: left; padding-left: 0; }
+table.mt .dim { color: var(--ink-3); }
+table.mt input { width: 64px; border: 1px solid var(--hair-2); border-radius: 5px; background: var(--surface); padding: 2px 5px; text-align: right; }
+.bench { grid-column: 1 / -1; }
+body.ladder .bench { order: -1; }
+.bench-grid { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 4px 32px; align-items: start; }
+.bench .field { max-width: 340px; margin-top: 4px; }
+@media (max-width: 1100px) { .bench-grid { grid-template-columns: 1fr; } }
+.calc { margin-top: 10px; }
+
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.notes li { padding-left: 11px; border-left: 3px solid var(--hair-2); }
+.notes li.warn { border-left-color: var(--warn); }
+
+.gcode { margin-top: 20px; background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; }
+.gcode summary { cursor: pointer; padding: 10px 14px; font: 600 15px var(--tech); }
+.gcode summary span { font: 400 13px var(--ui); color: var(--ink-2); margin-left: 6px; }
+.gcode-bar { display: flex; gap: 8px; padding: 0 14px 10px; }
+.gview { position: relative; display: flex; max-height: 420px; overflow: auto; border-top: 1px solid var(--hair); font: 12.5px/18px var(--code); }
+.gview pre { margin: 0; font: inherit; }
+.gview .gut { position: sticky; left: 0; z-index: 1; padding: 8px 10px 8px 14px; text-align: right; color: var(--ink-3); background: var(--surface-2); border-right: 1px solid var(--hair); user-select: none; }
+.gview .txt { flex: 1; padding: 8px 14px; white-space: pre; }
+.gview .hl { position: absolute; left: 0; right: 0; height: 18px; background: color-mix(in srgb, var(--focus) 18%, transparent); pointer-events: none; }
+
+footer { padding: 16px 22px 26px; color: var(--ink-2); font-size: 12.5px; border-top: 1px solid var(--hair); }
+footer p { margin: 0 0 4px; max-width: 80ch; }
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+  .params { position: static; max-height: none; border-right: 0; border-top: 1px solid var(--hair); }
+  .view { order: -1; padding: 14px 12px 28px; }
+  .top { padding: 10px 12px; }
+  .top .mode { margin-left: 0; }
+  .canvas-wrap { height: clamp(240px, 78vw, 460px); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <a class="back" href="/">← BoredCoat.cz</a>
+    <h1>Bilayer strip G-code</h1>
+    <p>For CELLINK BIO X pneumatic printheads. Each material prints as one uninterrupted extrusion.</p>
+  </div>
+  <div class="seg mode" role="group" aria-label="What to print">
+    <button type="button" data-mode="sample" aria-pressed="true">Bilayer strip</button>
+    <button type="button" data-mode="speed_ladder" aria-pressed="false">Speed ladder</button>
+  </div>
+  <div class="top-actions">
+    <span class="status" id="status" role="status" aria-live="polite"></span>
+    <button type="button" class="btn primary" id="download">Download G-code</button>
+  </div>
+</header>
+
+<noscript><p style="padding:20px">This page needs JavaScript to generate G-code.</p></noscript>
+
+<div class="layout">
+  <form class="params" id="params" aria-label="Print settings" autocomplete="off"></form>
+
+  <main class="view">
+    <div class="errors" id="errors" role="alert" hidden></div>
+
+    <div class="plate">
+      <div class="plate-bar">
+        <div class="legend" id="legend"></div>
+        <div class="tools">
+          <label data-show="sample">Show <select id="layerSel" aria-label="Layers to show"></select></label>
+          <label><input type="checkbox" id="beadToggle" checked> True line width</label>
+          <label><input type="checkbox" id="travelToggle"> Travel moves</label>
+          <span class="seg tiny" role="group" aria-label="Zoom">
+            <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+            <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+            <button type="button" id="zoomFit">Fit</button>
+          </span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv" tabindex="0" role="img" aria-label="Toolpath seen from above"></canvas>
+        <div class="coords" id="coords" hidden></div>
+      </div>
+      <div class="play">
+        <button type="button" class="btn small" id="playBtn">Play</button>
+        <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Print progress">
+        <label class="sr" for="playSpeed">Playback speed</label>
+        <select id="playSpeed">
+          <option value="10">10× speed</option>
+          <option value="30" selected>30× speed</option>
+          <option value="100">100× speed</option>
+        </select>
+        <span class="ptime" id="ptime"></span>
+      </div>
+      <div class="nowline" id="nowline" aria-live="off"></div>
+    </div>
+
+    <div class="readouts">
+      <section class="ro bend" data-show="sample" aria-labelledby="h-bend">
+        <h2 id="h-bend">Predicted bend</h2>
+        <svg id="bendSvg" viewBox="0 0 320 170" role="img" aria-label="Sketch of the strip curled to the estimated radius"></svg>
+        <p id="bendText"></p>
+        <div class="field"><label for="f-mismatch">Swelling strain, bottom minus top</label><div class="inp"><input id="f-mismatch" type="number" inputmode="decimal" step="1" data-key="mismatch" data-kind="pct" data-err="the swelling strain difference"><span class="u">%</span></div></div>
+        <div class="field"><label for="f-eRatio">Swollen modulus, bottom ÷ top</label><div class="inp"><input id="f-eRatio" type="number" inputmode="decimal" step="0.1" min="0.01" data-key="eRatio" data-kind="num" data-err="the modulus ratio"><span class="u">×</span></div></div>
+        <p class="fine">Timoshenko’s bilayer formula, treating each material as one uniform layer. Replace both numbers with your own measurements; until then the radius is a rough guide only.</p>
+      </section>
+
+      <section class="ro xs" data-show="sample" aria-labelledby="h-xs">
+        <h2 id="h-xs">Cross-section</h2>
+        <figure><svg id="xsSide" role="img" aria-label="Layers seen from the long side of the strip"></svg><figcaption id="xsSideCap"></figcaption></figure>
+        <figure><svg id="xsEnd" role="img" aria-label="Layers seen from the end of the strip"></svg><figcaption id="xsEndCap"></figcaption></figure>
+      </section>
+
+      <section class="ro" aria-labelledby="h-notes">
+        <h2 id="h-notes">Before you print</h2>
+        <ul class="notes" id="notes"></ul>
+      </section>
+      <section class="ro bench" id="bench" aria-labelledby="h-bench">
+        <h2 id="h-bench">At the printer</h2>
+        <div class="kvwrap" id="benchBody"></div>
+        <div class="field" data-show="sample"><label for="f-density">Gel density, for the mass</label><div class="inp"><input id="f-density" type="number" inputmode="decimal" step="0.01" min="0.1" data-key="density" data-kind="num" data-err="the gel density"><span class="u">g/mL</span></div></div>
+        <p class="fine" data-show="sample">Weigh each trimmed strip. One far from this mass was printed with the wrong flow.</p>
+      </section>
+
+    </div>
+
+    <details class="gcode" id="gcodeBox">
+      <summary>G-code<span id="gcodeCount"></span></summary>
+      <div class="gcode-bar">
+        <button type="button" class="btn small" id="copyG">Copy</button>
+        <button type="button" class="btn small" id="dlG">Download</button>
+      </div>
+      <div class="gview" id="code"><div class="hl" id="hl" hidden></div><pre class="gut" id="gut" aria-hidden="true"></pre><pre class="txt" id="txt" tabindex="0" aria-label="G-code"></pre></div>
+    </details>
+  </main>
+</div>
+
+<footer>
+  <p class="by">Vytvořil Matěj Janků s pomocí nástroje Claude · <a href="/">boredcoat.cz</a></p>
+  <p>Everything is computed in your browser; nothing you enter is sent anywhere.</p>
+  <p>The Python/FullControl script <code>bilayer_strip_biox.py</code> in the same repository writes the same G-code.</p>
+</footer>
+
+<script>
+// <generator>
+// Toolpath + G-code generator. Port of bilayer_strip_biox.py: for the same settings it writes the same
+// G-code, character for character. Keep the two in step if you change either.
+const BilayerGen = (() => {
+  'use strict';
+
+  // Decimal rounding exactly like Python's round()/format(): half to even, on the exact binary value.
+  function decStr(x, nd) {
+    const neg = x < 0 || (x === 0 && 1 / x < 0);
+    const s = Math.abs(x).toFixed(100);
+    const dot = s.indexOf('.');
+    const ip = s.slice(0, dot), fp = s.slice(dot + 1);
+    const keep = fp.slice(0, nd), rest = fp.slice(nd);
+    const r0 = rest.charCodeAt(0) - 48;
+    let up;
+    if (r0 > 5) up = true;
+    else if (r0 < 5) up = false;
+    else if (/[1-9]/.test(rest.slice(1))) up = true;
+    else up = Number((nd > 0 ? keep : ip).slice(-1)) % 2 === 1;
+    let digits = ip + keep;
+    if (up) {
+      const a = digits.split('');
+      let i = a.length - 1;
+      for (; i >= 0; i--) {
+        if (a[i] === '9') a[i] = '0';
+        else { a[i] = String(Number(a[i]) + 1); break; }
+      }
+      if (i < 0) a.unshift('1');
+      digits = a.join('');
+    }
+    const cut = digits.length - nd;
+    return (neg ? '-' : '') + digits.slice(0, cut) + (nd > 0 ? '.' + digits.slice(cut) : '');
+  }
+  const pyRound = (x, nd) => parseFloat(decStr(x, nd));
+  function pyRoundInt(x) {
+    const f = Math.floor(x), d = x - f;
+    if (d > 0.5) return f + 1;
+    if (d < 0.5) return f;
+    return f % 2 === 0 ? f : f + 1;
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const fmtN = x => { const s = (+x).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
+
+  // ---------------------------------------------------------------- geometry
+  const spacing = p => p.lineWidth / p.infill;
+  const lineCount = (p, across, staggered) => pyRoundInt((across - p.lineWidth) / spacing(p)) + 1 - (staggered ? 1 : 0);
+
+  // Back-and-forth path filling the length x width footprint, centred on (0, 0).
+  // Returns the 4 mirror variants (one starting at each corner).
+  function serpentine(p, angle, staggered) {
+    if (angle !== 0 && angle !== 90) throw new Error('Line direction must be 0 or 90.');
+    const W = p.lineWidth, S = spacing(p);
+    const along = angle === 0 ? p.length : p.width;
+    const across = angle === 0 ? p.width : p.length;
+    const half = along / 2 - W / 2;
+    const n = lineCount(p, across, staggered);
+    const b0 = -(n - 1) * S / 2;
+    let pts = [];
+    for (let i = 0; i < n; i++) {
+      const b = b0 + i * S;
+      if (i % 2 === 0) pts.push([-half, b], [half, b]);
+      else pts.push([half, b], [-half, b]);
+    }
+    if (angle === 90) pts = pts.map(([a, b]) => [b, a]);
+    const out = [];
+    for (const sx of [1, -1]) for (const sy of [1, -1]) out.push(pts.map(([x, y]) => [sx * x, sy * y]));
+    return out;
+  }
+
+  function nearestVariant(variants, xy) {
+    let best = variants[0], bd = dist(variants[0][0], xy);
+    for (let i = 1; i < variants.length; i++) {
+      const d = dist(variants[i][0], xy);
+      if (d < bd) { bd = d; best = variants[i]; }
+    }
+    return best;
+  }
+
+  // Lead-in on the bed: passes parallel to X, the last one at y = y0 ending at (endX, y0),
+  // earlier passes stacked further out (side = +1/-1 in Y). Returns points in print order.
+  function leadInPath(p, endX, y0, side, length) {
+    const span = 2 * Math.abs(endX);
+    const nPass = Math.max(1, Math.ceil(length / span));
+    if (!(nPass <= 2000)) throw new Error('The lead-in is too long for this strip.');
+    const pts = [[endX, y0]];
+    let x = endX;
+    for (let k = 0; k < nPass; k++) {
+      x = -x;
+      pts.push([x, y0 + side * k * p.leadInPitch]);
+      if (k < nPass - 1) pts.push([x, y0 + side * (k + 1) * p.leadInPitch]);
+    }
+    return pts.reverse();
+  }
+
+  // ---------------------------------------------------------------- steps
+  // pt = point, ext = valve on/off, prn = speeds, gc = literal G-code. Points carry meta for the preview.
+  function P(p, xy, z, m) {
+    return { k: 'pt', x: pyRound(p.center[0] + xy[0], 4), y: pyRound(p.center[1] + xy[1], 4), z: z === undefined ? null : z, m };
+  }
+  const Pz = (z, m) => ({ k: 'pt', x: null, y: null, z, m });
+
+  function startRun(p, steps, mat, firstXY, z, m) {
+    const mt = p.materials[mat];
+    steps.push({ k: 'ext', on: false });
+    steps.push({ k: 'gc', text: `T${mt.tool} ; material ${mat}` });
+    steps.push({ k: 'prn', ps: mt.speed * 60, ts: p.travelSpeed * 60 });
+    steps.push(P(p, firstXY, p.zSafe, m));
+    steps.push(Pz(z, m));
+    steps.push({ k: 'ext', on: true });
+  }
+
+  // Lead-out tail in the direction of the last move, valve off, wipe, lift.
+  function endRun(p, steps, last, prev, m) {
+    const d = dist(last, prev);
+    const ux = (last[0] - prev[0]) / d, uy = (last[1] - prev[1]) / d;
+    steps.push(P(p, [last[0] + ux * p.leadOut, last[1] + uy * p.leadOut], undefined, { ...m, role: 'tail' }));
+    steps.push({ k: 'ext', on: false });
+    steps.push(P(p, [last[0] + ux * (p.leadOut + p.wipe), last[1] + uy * (p.leadOut + p.wipe)], undefined, m));
+    steps.push(Pz(p.zSafe, m));
+  }
+
+  const layerZ = (p, i) => pyRound(p.firstLayerZ + i * p.layerHeight, 4);
+
+  function runsOf(layers) {
+    const runs = [];
+    layers.forEach(([mat, angle], i) => {
+      if (runs.length && runs[runs.length - 1].mat === mat) runs[runs.length - 1].layers.push([i, angle]);
+      else runs.push({ mat, layers: [[i, angle]] });
+    });
+    return runs;
+  }
+
+  function buildSample(p) {
+    const steps = [];
+    const edge = { '-1': p.width / 2, '1': p.width / 2 };   // outermost |y| already used on each side
+    runsOf(p.layers).forEach(({ mat, layers }, r) => {
+      const side = r % 2 === 0 ? -1 : 1;                     // alternate lead-in side so strands never cross
+      const [i0, angle0] = layers[0];
+      const variants = serpentine(p, angle0, p.stagger && i0 % 2 === 1);
+      const first = variants.find(v => v[0][1] * side > 0 && v[0][0] < 0);
+      if (!first) throw new Error('The strip is too small: it needs at least 2 lines across in every layer direction.');
+      const yLead = side * (edge[side] + p.leadInOffset);
+      const lead = leadInPath(p, first[0][0], yLead, side, p.materials[mat].leadIn);
+      edge[side] = Math.abs(lead[0][1]);                     // next lead-in on this side goes further out
+      const base = { mat, run: r };
+      startRun(p, steps, mat, lead[0], p.firstLayerZ, { ...base, layer: i0, role: 'lead-in' });
+      for (const xy of lead.slice(1)) steps.push(P(p, xy, undefined, { ...base, layer: i0, role: 'lead-in' }));
+      let here = lead[lead.length - 1], prev = null;
+      for (const [i, angle] of layers) {
+        const path = i === i0 ? first : nearestVariant(serpentine(p, angle, p.stagger && i % 2 === 1), here);
+        // Z step happens on the way, valve open
+        steps.push(P(p, path[0], layerZ(p, i), { ...base, layer: i, role: i === i0 ? 'lead-in' : 'layer' }));
+        for (const xy of path.slice(1)) steps.push(P(p, xy, undefined, { ...base, layer: i, role: 'layer' }));
+        here = path[path.length - 1];
+        prev = path[path.length - 2];
+      }
+      endRun(p, steps, here, prev, { ...base, layer: layers[layers.length - 1][0] });
+    });
+    return steps;
+  }
+
+  function buildLadder(p) {
+    const mat = p.ladderMaterial;
+    const half = p.ladderLineLength / 2;
+    const n = p.ladderSpeeds.length;
+    const yFirst = -(n - 1) * p.ladderPitch / 2;
+    const lead = leadInPath(p, -half, yFirst - p.ladderPitch, -1, p.materials[mat].leadIn);
+    const steps = [];
+    const base = { mat, run: 0, layer: 0 };
+    startRun(p, steps, mat, lead[0], p.firstLayerZ, { ...base, role: 'lead-in' });
+    for (const xy of lead.slice(1)) steps.push(P(p, xy, undefined, { ...base, role: 'lead-in' }));
+    let x = -half, y = 0, prev = null;
+    p.ladderSpeeds.forEach((v, k) => {
+      y = yFirst + k * p.ladderPitch;
+      steps.push(P(p, [x, y], undefined, { ...base, role: 'ladder', rung: k }));
+      steps.push({ k: 'prn', ps: v * 60, ts: null });
+      steps.push({ k: 'gc', text: `; line ${k + 1}: ${v} mm/s` });
+      prev = [x, y];
+      x = -x;
+      steps.push(P(p, [x, y], undefined, { ...base, role: 'ladder', rung: k }));
+    });
+    endRun(p, steps, [x, y], prev, base);
+    return steps;
+  }
+
+  // ---------------------------------------------------------------- BIO X G-code
+  // G1 with an E word = valve open, G1 without E = travel (format of CELLINK's own examples).
+  const NL = /\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/;
+  const keepLine = l => l.split(';')[0].trim() !== '';
+
+  function write(p, steps) {
+    const out = [p.startGcode];
+    const segs = [];
+    let pos = { x: null, y: null, z: null }, last = { x: null, y: null, z: null };
+    let valve = false, fPrint = 300.0, fTravel = 1200.0;
+    const mp = { x: null, y: null, z: null };          // machine position, for the preview
+    for (const s of steps) {
+      if (s.k === 'ext') {
+        if (s.on !== null && s.on !== undefined) valve = s.on;
+      } else if (s.k === 'prn') {
+        if (s.ps !== null && s.ps !== undefined) fPrint = s.ps;
+        if (s.ts !== null && s.ts !== undefined) fTravel = s.ts;
+      } else if (s.k === 'gc') {
+        out.push(s.text);
+        if (s.text.startsWith('T')) {                  // after a tool change write X, Y and Z again in full
+          last = { ...pos };
+          pos = { x: null, y: null, z: null };
+        }
+      } else {
+        const words = [];
+        for (const ax of ['x', 'y', 'z']) {
+          let v = s[ax];
+          if (v === null && pos[ax] === null && last[ax] !== null) v = last[ax];
+          if (v !== null && (pos[ax] === null || Math.abs(v - pos[ax]) > 1e-6)) {
+            words.push((ax.toUpperCase() + decStr(v + 0.0, 3)).replace('-0.000', '0.000'));
+            pos[ax] = v;
+          }
+        }
+        if (words.length) {
+          const f = valve ? fPrint : fTravel;
+          out.push('G1 ' + words.join(' ') + (valve ? ' E1' : '') + ' F' + decStr(f, 0));
+          const from = { ...mp };
+          for (const ax of ['x', 'y', 'z']) if (pos[ax] !== null) mp[ax] = pos[ax];
+          if (from.x !== null && from.y !== null && from.z !== null) {
+            const m = s.m || {};
+            segs.push({
+              x0: from.x, y0: from.y, z0: from.z, x1: mp.x, y1: mp.y, z1: mp.z,
+              on: valve, f, out: out.length - 1,
+              mat: m.mat || null, role: valve ? (m.role || 'layer') : 'travel',
+              layer: m.layer || 0, run: m.run || 0, rung: m.rung === undefined ? null : m.rung,
+            });
+          }
+        }
+      }
+    }
+    if (p.endGcode) out.push(p.endGcode);
+    let text = out.join('\n') + '\n';
+    const starts = [];
+    let n = 1;
+    if (p.comments) {
+      for (const e of out) { starts.push(n); n += e.split(NL).length; }
+    } else {
+      text = text.split(NL).filter(keepLine).map(l => l.split(';')[0].trimEnd()).join('\n') + '\n';
+      for (const e of out) { starts.push(n); n += e.split(NL).filter(keepLine).length; }
+    }
+    for (const sg of segs) sg.gline = starts[sg.out];
+    const lines = text.split(NL);
+    lines.pop();
+    return { text, lines, segs };
+  }
+
+  // ---------------------------------------------------------------- numbers for the page
+  function summarize(p, steps, segs) {
+    let starts = 0, valve = false;
+    const tools = [];
+    for (const s of steps) {
+      if (s.k === 'ext' && s.on !== null && s.on !== undefined) { if (s.on && !valve) starts++; valve = s.on; }
+      else if (s.k === 'gc' && s.text.startsWith('T')) tools.push(s.text.split(' ')[0]);
+    }
+    const per = {};
+    let travelLen = 0, travelTime = 0, startsOutside = 0, prevOn = false, total = 0;
+    const box = () => ({ x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
+    const grow = (b, x, y) => { b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); };
+    const bounds = box(), fp = box();
+    for (const s of segs) {
+      s.len = Math.hypot(s.x1 - s.x0, s.y1 - s.y0, s.z1 - s.z0);
+      s.t = s.len / (s.f / 60);
+      total += s.t;
+      grow(bounds, s.x0, s.y0); grow(bounds, s.x1, s.y1);
+      if (s.on) {
+        if (!prevOn && s.role === 'lead-in') startsOutside++;
+        const m = per[s.mat] || (per[s.mat] = { len: 0, time: 0, inPart: 0, lead: 0, tail: 0 });
+        m.len += s.len; m.time += s.t;
+        if (s.role === 'layer' || s.role === 'ladder') m.inPart += s.len;
+        else if (s.role === 'lead-in') m.lead += s.len;
+        else if (s.role === 'tail') m.tail += s.len;
+        if (s.role === 'layer') { grow(fp, s.x0, s.y0); grow(fp, s.x1, s.y1); }
+      } else {
+        travelLen += s.len; travelTime += s.t;
+      }
+      prevOn = s.on;
+    }
+    let footprint = null;
+    if (p.mode === 'sample' && isFinite(fp.x0)) {
+      const h = p.lineWidth / 2;
+      footprint = { x0: fp.x0 - h, x1: fp.x1 + h, y0: fp.y0 - h, y1: fp.y1 + h };
+      grow(bounds, p.center[0] - p.length / 2, p.center[1] - p.width / 2);
+      grow(bounds, p.center[0] + p.length / 2, p.center[1] + p.width / 2);
+    }
+    let rungs = null;
+    if (p.mode === 'speed_ladder') {
+      const n = p.ladderSpeeds.length, yFirst = -(n - 1) * p.ladderPitch / 2;
+      rungs = p.ladderSpeeds.map((v, k) => ({ k, v, y: p.center[1] + yFirst + k * p.ladderPitch, x: p.center[0] - p.ladderLineLength / 2 }));
+    }
+    return { starts, startsOutside, tools, per, travelLen, travelTime, totalTime: total, bounds, footprint, rungs };
+  }
+
+  function sampleWarnings(p, st) {
+    const w = [];
+    const runs = runsOf(p.layers);
+    const byMat = {};
+    for (const r of runs) (byMat[r.mat] = byMat[r.mat] || []).push(r);
+    for (const m of Object.keys(byMat)) {
+      if (byMat[m].length > 1) {
+        const where = byMat[m].map(r => {
+          const a = r.layers[0][0] + 1, b = r.layers[r.layers.length - 1][0] + 1;
+          return a === b ? String(a) : `${a}–${b}`;
+        }).join(', ');
+        w.push(`Material ${m} is printed in ${byMat[m].length} separate blocks (layers ${where}). Each block adds its own lead-in, printhead switch and valve start.`);
+      }
+    }
+    if (p.infill < 1) {
+      for (const m of Object.keys(byMat)) {
+        const angles = new Set(p.layers.filter(l => l[0] === m).map(l => l[1]));
+        if (angles.size === 1) {
+          const a = [...angles][0];
+          w.push(`At ${fmtN(p.infill * 100)} % infill, all ${m} lines run ${a === 0 ? 'along' : 'across'} the strip and touch only at the U-turns, so material ${m} won’t hold together as a sheet. Cross some ${m} layers or use 100 % infill.`);
+        }
+      }
+    }
+    if (st.footprint) {
+      const fx = st.footprint.x1 - st.footprint.x0, fy = st.footprint.y1 - st.footprint.y0;
+      if (Math.abs(fx - p.length) > 0.02 * p.length || Math.abs(fy - p.width) > 0.02 * p.width) {
+        w.push(`The printed footprint is ${fmtN(fx)} × ${fmtN(fy)} mm rather than ${fmtN(p.length)} × ${fmtN(p.width)} mm, because each layer holds a whole number of lines.`);
+      }
+    }
+    const used = [...new Set(p.layers.map(l => l[0]))];
+    for (let i = 0; i < used.length; i++) {
+      for (let j = i + 1; j < used.length; j++) {
+        if (p.materials[used[i]].tool === p.materials[used[j]].tool) {
+          w.push(`Materials ${used[i]} and ${used[j]} both use printhead ${p.materials[used[i]].tool + 1}.`);
+        }
+      }
+    }
+    const top = p.firstLayerZ + (p.layers.length - 1) * p.layerHeight;
+    if (p.zSafe < top + 2) {
+      w.push(`The safe height (${fmtN(p.zSafe)} mm) is less than 2 mm above the top layer (${fmtN(top)} mm), so travel moves may drag through the print.`);
+    }
+    const ang = p.layers.map(l => l[1]);
+    if (ang.includes(0) && ang.includes(90) && ang.join() !== ang.slice().reverse().join()) {
+      w.push(`The line directions are not mirror-symmetric through the thickness (${ang.join('/')}). If the strands swell differently along and across, that alone can curl a strip.`);
+    }
+    return w;
+  }
+
+  // ---------------------------------------------------------------- checks before generating
+  function validate(p) {
+    const e = [];
+    const need = (ok, msg) => { if (!ok) e.push(msg); };
+    need(p.lineWidth > 0, 'Line width must be more than 0.');
+    need(p.layerHeight > 0, 'Layer height must be more than 0.');
+    need(p.firstLayerZ >= 0, 'The first layer nozzle height can’t be negative.');
+    need(p.travelSpeed > 0, 'Travel speed must be more than 0.');
+    need(p.leadInPitch > 0, 'Lead-in pass spacing must be more than 0.');
+    need(p.leadInOffset >= 0, 'The gap to the lead-in can’t be negative.');
+    need(p.leadOut >= 0, 'The tail can’t be negative.');
+    need(p.wipe >= 0, 'The move after the valve closes can’t be negative.');
+    const used = p.mode === 'speed_ladder' ? [p.ladderMaterial] : [...new Set(p.layers.map(l => l[0]))];
+    for (const m of used) {
+      const mt = p.materials[m];
+      need(mt && [0, 1, 2].includes(mt.tool), `Choose printhead 1, 2 or 3 for material ${m}.`);
+      need(mt && mt.speed > 0, `The print speed of ${m} must be more than 0.`);
+      need(mt && mt.leadIn >= 0, `The lead-in length of ${m} can’t be negative.`);
+    }
+    if (p.mode === 'speed_ladder') {
+      need(p.ladderSpeeds.length > 0, 'Enter at least one ladder speed.');
+      need(p.ladderSpeeds.length <= 100, 'Use at most 100 ladder lines.');
+      need(p.ladderSpeeds.every(v => v > 0), 'Every ladder speed must be more than 0.');
+      need(p.ladderLineLength > 0, 'Ladder line length must be more than 0.');
+      need(p.ladderPitch > 0, 'Ladder line spacing must be more than 0.');
+      if (!e.length) need(Math.ceil(p.materials[p.ladderMaterial].leadIn / p.ladderLineLength) <= 2000, 'The lead-in is too long for this line length.');
+      return { errors: e };
+    }
+    need(p.length > 0, 'Length must be more than 0.');
+    need(p.width > 0, 'Width must be more than 0.');
+    need(p.infill > 0 && p.infill <= 1, 'Infill must be more than 0 % and at most 100 %.');
+    need(p.layers.length > 0, 'Add at least one layer.');
+    need(p.layers.length <= 200, 'Use at most 200 layers.');
+    if (e.length) return { errors: e };
+    let points = 0;
+    for (const a of new Set(p.layers.map(l => l[1]))) {
+      const along = a === 0 ? p.length : p.width, across = a === 0 ? p.width : p.length;
+      const alongName = a === 0 ? 'Length' : 'Width', acrossName = a === 0 ? 'Width' : 'Length';
+      need(along > p.lineWidth, `${alongName} must be more than one line width (${fmtN(p.lineWidth)} mm) for the ${a}° layers.`);
+      const n = lineCount(p, across, false), min = p.stagger ? 3 : 2;
+      need(n >= min, `A ${fmtN(across)} mm ${acrossName.toLowerCase()} holds ${n} ${n === 1 ? 'line' : 'lines'} across in the ${a}° layers; it needs at least ${min}${p.stagger ? ' with the half-line shift on' : ''}.`);
+      points += Math.max(0, n) * 2 * p.layers.filter(l => l[1] === a).length;
+    }
+    need(points <= 400000, 'That is too many lines for this page. Use a wider line or a smaller strip.');
+    if (!e.length) {
+      need(used.every(m => Math.ceil(p.materials[m].leadIn / Math.max(1e-9, p.length - p.lineWidth)) <= 2000), 'A lead-in is too long for this strip length.');
+    }
+    return { errors: e };
+  }
+
+  // ---------------------------------------------------------------- bilayer estimate
+  // Curvature (1/mm) of a two-layer strip, Timoshenko 1925. Small-strain estimate.
+  function timoshenko(h1, h2, n, mismatch) {
+    const m = h1 / h2;
+    return 6 * mismatch * (1 + m) ** 2 / ((h1 + h2) * (3 * (1 + m) ** 2 + (1 + m * n) * (m * m + 1 / (m * n))));
+  }
+
+  function bend(p, eRatio, mismatch) {
+    if (p.mode !== 'sample') return { ok: false, reason: '' };
+    const mats = p.layers.map(l => l[0]);
+    const uniq = [...new Set(mats)];
+    if (uniq.length === 1) return { ok: false, reason: 'A single material doesn’t bend. Add layers of a second material.' };
+    if (uniq.length > 2) return { ok: false, reason: 'The estimate covers two materials; this stack has three.' };
+    const ordered = mats.slice().sort((a, b) => mats.indexOf(a) - mats.indexOf(b));
+    if (ordered.join() !== mats.join()) return { ok: false, reason: 'The estimate needs each material in one block of layers, such as A A B B.' };
+    if (!(eRatio > 0)) return { ok: false, reason: 'The modulus ratio must be more than 0.' };
+    const bottom = mats[0], top = mats[mats.length - 1];
+    const nb = mats.filter(m => m === bottom).length, nt = mats.length - nb;
+    const hb = nb * p.layerHeight, ht = nt * p.layerHeight, h = hb + ht;
+    const kappa = timoshenko(hb, ht, eRatio, mismatch);
+    const kmax = 1.5 * mismatch / h;     // best possible at this total thickness, reached at hb/ht = eRatio^-1/2
+    return {
+      ok: true, bottom, top, nb, nt, hb, ht, h, kappa,
+      radius: kappa !== 0 ? 1 / kappa : Infinity,
+      angleDeg: kappa * p.length * 180 / Math.PI,
+      optRatio: eRatio ** -0.5,
+      efficiency: mismatch !== 0 ? kappa / kmax : null,
+    };
+  }
+
+  // Positions of the line centres of layer i, across the line direction (without the centre offset).
+  function linePositions(p, i) {
+    const a = p.layers[i][1];
+    const v = serpentine(p, a, p.stagger && i % 2 === 1)[0];
+    const out = [];
+    for (let j = 0; j < v.length; j += 2) out.push(a === 0 ? v[j][1] : v[j][0]);
+    return out;
+  }
+
+  function generate(p) {
+    const steps = p.mode === 'speed_ladder' ? buildLadder(p) : buildSample(p);
+    const w = write(p, steps);
+    const stats = summarize(p, steps, w.segs);
+    const warnings = p.mode === 'speed_ladder' ? [] : sampleWarnings(p, stats);
+    return { mode: p.mode, params: p, gcode: w.text, lines: w.lines, segs: w.segs, stats, warnings };
+  }
+
+  return { generate, validate, bend, timoshenko, linePositions, runsOf, decStr };
+})();
+// </generator>
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const G = BilayerGen;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const KEY = 'biox-bilayer-gcode/v1';
+  const MATS = ['A', 'B', 'C'];
+  const MV = { A: 'var(--mat-a)', B: 'var(--mat-b)', C: 'var(--mat-c)' };
+
+  const DEFAULTS = {
+    v: 1, mode: 'sample', name: '',
+    length: 30, width: 5,
+    lineWidth: 0.5, layerHeight: 0.2, firstLayerZ: 0.2, infill: 1, stagger: true,
+    layers: [['A', 0], ['A', 90], ['B', 90], ['B', 0]],
+    materials: { A: { tool: 0, speed: 6, leadIn: 40 }, B: { tool: 1, speed: 6, leadIn: 40 }, C: { tool: 2, speed: 6, leadIn: 40 } },
+    leadInOffset: 4, leadInPitch: 1.5, leadOut: 3, wipe: 5,
+    centerX: 0, centerY: 0, travelSpeed: 20, zSafe: 10,
+    startGcode: 'G21 ; mm\nG90 ; absolute coordinates\nM83 ; relative E (on pneumatic heads E only opens the valve)',
+    endGcode: '', comments: true,
+    ladderMaterial: 'A', ladderSpeeds: [3, 4, 5, 6, 8, 10, 12], ladderLineLength: 30, ladderPitch: 2.5, ladderWidths: [],
+    mismatch: 0.1, eRatio: 1, density: 1,
+  };
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (x, d = 2) => {
+    if (x === null || x === undefined || !isFinite(x)) return '–';
+    const s = (+x).toFixed(d);
+    const t = s.includes('.') ? s.replace(/\.?0+$/, '') : s;
+    return t === '-0' ? '0' : t;
+  };
+  const fmtIn = v => (typeof v === 'number' && isFinite(v)) ? String(+v.toPrecision(12)) : '';
+  const dur = s => {
+    s = Math.round(s);
+    if (s < 60) return `${s} s`;
+    return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+  };
+  const clock = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const getPath = (o, path) => path.split('.').reduce((a, k) => (a === null || a === undefined ? a : a[k]), o);
+  function setPath(o, path, v) {
+    const ks = path.split('.');
+    let a = o;
+    for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]];
+    a[ks[ks.length - 1]] = v;
+  }
+  const median = a => { const s = a.slice().sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+  let state = clone(DEFAULTS);
+  let result = null;
+  let fieldErr = {};
+
+  // ------------------------------------------------------------ settings in storage and in the address
+  function sanitize(raw) {
+    const s = clone(DEFAULTS);
+    if (!raw || typeof raw !== 'object') return s;
+    for (const k of Object.keys(s)) {
+      if (!(k in raw)) continue;
+      const d = s[k], v = raw[k];
+      if (k === 'layers') {
+        if (Array.isArray(v)) {
+          const ls = v.filter(l => Array.isArray(l) && MATS.includes(l[0]) && (l[1] === 0 || l[1] === 90)).map(l => [l[0], l[1]]);
+          if (ls.length) s.layers = ls.slice(0, 200);
+        }
+      } else if (k === 'materials') {
+        for (const m of MATS) {
+          const src = v && v[m];
+          if (!src) continue;
+          for (const f of ['tool', 'speed', 'leadIn']) if (typeof src[f] === 'number' && isFinite(src[f])) s.materials[m][f] = src[f];
+          if (![0, 1, 2].includes(s.materials[m].tool)) s.materials[m].tool = DEFAULTS.materials[m].tool;
+        }
+      } else if (k === 'ladderSpeeds') {
+        if (Array.isArray(v)) { const a = v.filter(x => typeof x === 'number' && isFinite(x)).slice(0, 100); if (a.length) s[k] = a; }
+      } else if (k === 'ladderWidths') {
+        if (Array.isArray(v)) s[k] = v.slice(0, 100).map(x => (typeof x === 'number' && isFinite(x) ? x : null));
+      } else if (typeof d === 'number') {
+        if (typeof v === 'number' && isFinite(v)) s[k] = v;
+      } else if (typeof d === 'boolean') {
+        if (typeof v === 'boolean') s[k] = v;
+      } else if (typeof d === 'string') {
+        if (typeof v === 'string') s[k] = v.slice(0, 5000);
+      }
+    }
+    if (!['sample', 'speed_ladder'].includes(s.mode)) s.mode = 'sample';
+    if (!MATS.includes(s.ladderMaterial)) s.ladderMaterial = 'A';
+    s.v = 1;
+    return s;
+  }
+  function b64enc(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64dec(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  }
+  function encState() {
+    const diff = { v: 1 };
+    for (const k of Object.keys(DEFAULTS)) if (k !== 'v' && JSON.stringify(state[k]) !== JSON.stringify(DEFAULTS[k])) diff[k] = state[k];
+    return b64enc(JSON.stringify(diff));
+  }
+  function readHash() {
+    const m = /[#&]s=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+    if (!m) return null;
+    try { return JSON.parse(b64dec(m[1])); } catch (e) { return null; }
+  }
+  function loadInitial() {
+    const h = readHash();
+    if (h) return sanitize(h);
+    try { const t = localStorage.getItem(KEY); if (t) return sanitize(JSON.parse(t)); } catch (e) { /* storage unavailable */ }
+    return clone(DEFAULTS);
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+    const enc = encState();
+    try { history.replaceState(null, '', enc === DEFAULT_ENC ? location.pathname + location.search : '#s=' + enc); } catch (e) { /* sandboxed page */ }
+  }
+  const DEFAULT_ENC = b64enc(JSON.stringify({ v: 1 }));
+  const linkURL = () => location.href.split('#')[0] + '#s=' + encState();
+
+  // ------------------------------------------------------------ parameter column
+  const SECTIONS = [
+    { title: 'Strip', show: 'sample', fields: [
+      { key: 'length', label: 'Length', unit: 'mm', step: 0.5, min: 1, hint: 'Along X. The strip curls along its length.' },
+      { key: 'width', label: 'Width', unit: 'mm', step: 0.5, min: 1 },
+    ] },
+    { title: 'Lines', fields: [
+      { key: 'lineWidth', label: 'Line width', unit: 'mm', step: 0.01, min: 0.05, hint: 'The width a printed line really has. The speed ladder measures it.' },
+      { key: 'layerHeight', label: 'Layer height', unit: 'mm', step: 0.01, min: 0.01 },
+      { key: 'firstLayerZ', label: 'First layer nozzle height', unit: 'mm', step: 0.01, min: 0 },
+      { key: 'infill', label: 'Infill', unit: '%', kind: 'pct', step: 1, min: 1, max: 100, show: 'sample', hint: 'At 100 % neighbouring lines touch. Lower values leave gaps between them.' },
+      { key: 'stagger', label: 'Shift every other layer by half a line', kind: 'bool', show: 'sample' },
+    ] },
+    { title: 'Layer stack', show: 'sample', custom: 'stack' },
+    { title: 'Speed ladder', show: 'speed_ladder', fields: [
+      { key: 'ladderMaterial', label: 'Material', kind: 'mat' },
+      { key: 'ladderSpeeds', label: 'Speeds, one line each', unit: 'mm/s', kind: 'list', err: 'the ladder speeds' },
+      { key: 'ladderLineLength', label: 'Line length', unit: 'mm', step: 1, min: 1 },
+      { key: 'ladderPitch', label: 'Line spacing', unit: 'mm', step: 0.1, min: 0.1 },
+    ], intro: 'Print the lines at one fixed pressure, then measure their widths and enter them under “At the printer”.' },
+    { title: 'Materials', custom: 'materials' },
+    { title: 'Lead-in and tail', fields: [
+      { key: 'leadInOffset', label: 'Gap from strip to lead-in', unit: 'mm', step: 0.5, min: 0 },
+      { key: 'leadInPitch', label: 'Lead-in pass spacing', unit: 'mm', step: 0.1, min: 0.1 },
+      { key: 'leadOut', label: 'Tail past the last line', unit: 'mm', step: 0.5, min: 0 },
+      { key: 'wipe', label: 'Move after the valve closes', unit: 'mm', step: 0.5, min: 0 },
+    ] },
+    { title: 'Printer', fields: [
+      { key: 'centerX', label: 'Strip centre X', unit: 'mm', step: 0.5 },
+      { key: 'centerY', label: 'Strip centre Y', unit: 'mm', step: 0.5 },
+      { key: 'travelSpeed', label: 'Travel speed', unit: 'mm/s', step: 1, min: 1 },
+      { key: 'zSafe', label: 'Safe height for travel', unit: 'mm', step: 0.5, min: 0 },
+      { key: 'startGcode', label: 'Start G-code', kind: 'code' },
+      { key: 'endGcode', label: 'End G-code', kind: 'code' },
+      { key: 'comments', label: 'Keep ; comments in the file', kind: 'bool' },
+    ], intro: 'X0 Y0 is the point you calibrate on the BIO X; Z0 is the nozzle touching the surface.' },
+    { title: 'File and settings', custom: 'file' },
+  ];
+
+  function fieldEl(f) {
+    const id = 'f-' + f.key;
+    const kind = f.kind || 'num';
+    const err = f.err || 'the ' + f.label.toLowerCase();
+    const d = document.createElement('div');
+    d.className = 'field' + (kind === 'bool' ? ' check' : kind === 'code' ? ' code' : kind === 'list' ? ' wide' : '');
+    if (f.show) d.dataset.show = f.show;
+    if (kind === 'bool') {
+      d.innerHTML = `<label><input type="checkbox" id="${id}" data-key="${f.key}" data-kind="bool"> ${esc(f.label)}</label>`;
+    } else if (kind === 'code') {
+      d.innerHTML = `<label for="${id}">${esc(f.label)}</label><textarea id="${id}" rows="3" spellcheck="false" data-key="${f.key}" data-kind="text"></textarea>`;
+    } else if (kind === 'mat') {
+      d.innerHTML = `<label for="${id}">${esc(f.label)}</label><div class="inp"><select id="${id}" data-key="${f.key}" data-kind="text">${MATS.map(m => `<option value="${m}">${m}</option>`).join('')}</select></div>`;
+    } else if (kind === 'list') {
+      d.innerHTML = `<label for="${id}">${esc(f.label)}</label><div class="inp"><input id="${id}" type="text" inputmode="decimal" spellcheck="false" data-key="${f.key}" data-kind="list" data-err="${esc(err)}"><span class="u">${f.unit}</span></div>`;
+    } else {
+      d.innerHTML = `<label for="${id}">${esc(f.label)}</label><div class="inp"><input id="${id}" type="number" inputmode="decimal" step="${f.step || 'any'}"${f.min !== undefined ? ` min="${f.min}"` : ''}${f.max !== undefined ? ` max="${f.max}"` : ''} data-key="${f.key}" data-kind="${kind}" data-err="${esc(err)}"><span class="u">${f.unit || ''}</span></div>`;
+    }
+    if (f.hint) d.insertAdjacentHTML('beforeend', `<p class="hint">${esc(f.hint)}</p>`);
+    return d;
+  }
+
+  const CUSTOM = {
+    stack() {
+      const d = document.createElement('div');
+      d.innerHTML = `
+        <p class="hint">Top of the list is the top of the strip. Consecutive layers of one material print as one extrusion.</p>
+        <div class="stack-end">Top</div>
+        <ol class="stack" id="stack" aria-label="Layers, top first"></ol>
+        <div class="stack-end">Bed</div>
+        <p class="hint" id="stackZ"></p>
+        <button type="button" class="btn small" data-act="add">Add layer on top</button>
+        <div class="builder">
+          <h3>Quick stack</h3>
+          <div class="row"><input type="number" id="qb-n1" min="0" max="50" value="2" aria-label="Number of bottom layers"> layers of <select id="qb-m1" aria-label="Bottom material">${MATS.map(m => `<option${m === 'A' ? ' selected' : ''}>${m}</option>`).join('')}</select> on the bed,</div>
+          <div class="row">then <input type="number" id="qb-n2" min="0" max="50" value="2" aria-label="Number of top layers"> layers of <select id="qb-m2" aria-label="Top material">${MATS.map(m => `<option${m === 'B' ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
+          <div class="row"><select id="qb-pat" aria-label="Line directions">
+            <option value="mirror">Directions mirrored, 0/90…90/0</option>
+            <option value="along">All along the strip, 0°</option>
+            <option value="alt">Alternating, 0/90/0/90</option>
+          </select><button type="button" class="btn small" data-act="build">Build stack</button></div>
+        </div>`;
+      return d;
+    },
+    materials() {
+      const d = document.createElement('div');
+      d.innerHTML = `<table class="mats">
+        <colgroup><col class="c-mat"><col class="c-head"><col><col></colgroup>
+        <thead><tr><th scope="col"><span class="sr">Material</span></th><th scope="col">Printhead</th><th scope="col">Speed</th><th scope="col">Lead-in</th></tr></thead>
+        <tbody>${MATS.map(m => `
+          <tr data-mat="${m}" style="--m:${MV[m]}">
+            <th scope="row"><span class="chip"><i></i>${m}</span></th>
+            <td><div class="inp"><select data-key="materials.${m}.tool" data-kind="tool" aria-label="Printhead for ${m}"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></div></td>
+            <td><div class="inp"><input type="number" inputmode="decimal" step="0.5" min="0.1" data-key="materials.${m}.speed" data-kind="num" data-err="the print speed of ${m}" aria-label="Print speed for ${m}"><span class="u">mm/s</span></div></td>
+            <td><div class="inp"><input type="number" inputmode="decimal" step="5" min="0" data-key="materials.${m}.leadIn" data-kind="num" data-err="the lead-in length of ${m}" aria-label="Lead-in length for ${m}"><span class="u">mm</span></div></td>
+          </tr>`).join('')}</tbody></table>
+        <p class="hint">Printheads 1, 2 and 3 are T0, T1 and T2 in the G-code. The lead-in is a line printed beside the strip so the flow settles before the strip starts; trim it off afterwards.</p>`;
+      return d;
+    },
+    file() {
+      const d = document.createElement('div');
+      d.innerHTML = `
+        <div class="field wide"><label for="f-name">File name</label><div class="inp"><input id="f-name" type="text" spellcheck="false" data-key="name" data-kind="text"><span class="u">.gcode</span></div><p class="hint">Leave it empty to name the file after the settings.</p></div>
+        <div class="settings-btns">
+          <button type="button" class="btn small" data-act="copylink">Copy link to these settings</button>
+          <button type="button" class="btn small" data-act="savejson">Save settings file</button>
+          <button type="button" class="btn small" data-act="loadjson">Load settings file</button>
+          <button type="button" class="btn small" data-act="reset">Reset to defaults</button>
+          <input type="file" id="loadFile" accept=".json,application/json" hidden>
+        </div>
+        <input type="text" id="linkOut" class="linkout" readonly hidden aria-label="Link to these settings">
+        <p class="hint">This browser remembers your last settings, and the page address always holds them, so a bookmark brings them back.</p>`;
+      return d;
+    },
+  };
+
+  function buildForm() {
+    const form = $('#params');
+    for (const sec of SECTIONS) {
+      const el = document.createElement('section');
+      if (sec.show) el.dataset.show = sec.show;
+      el.innerHTML = `<h2>${esc(sec.title)}</h2>`;
+      if (sec.intro) el.insertAdjacentHTML('beforeend', `<p class="hint">${esc(sec.intro)}</p>`);
+      if (sec.custom) el.appendChild(CUSTOM[sec.custom]());
+      for (const f of sec.fields || []) el.appendChild(fieldEl(f));
+      form.appendChild(el);
+    }
+    form.addEventListener('submit', e => e.preventDefault());
+  }
+
+  function fillForm() {
+    fieldErr = {};
+    for (const el of $$('[data-key]')) {
+      const v = getPath(state, el.dataset.key), kind = el.dataset.kind;
+      if (kind === 'bool') el.checked = !!v;
+      else if (kind === 'pct') el.value = fmtIn(v * 100);
+      else if (kind === 'list') el.value = (v || []).join(', ');
+      else if (kind === 'tool') el.value = String(v);
+      else if (kind === 'num' || kind === 'optnum') el.value = fmtIn(v);
+      else el.value = v === null || v === undefined ? '' : v;
+      const box = el.closest('.inp');
+      if (box) box.classList.remove('bad');
+    }
+  }
+
+  function markBad(el, key, msg) {
+    fieldErr[key] = msg;
+    const box = el.closest('.inp');
+    if (box) box.classList.add('bad');
+    el.setAttribute('aria-invalid', 'true');
+  }
+  function markOk(el, key) {
+    delete fieldErr[key];
+    const box = el.closest('.inp');
+    if (box) box.classList.remove('bad');
+    el.removeAttribute('aria-invalid');
+  }
+
+  function onInput(e) {
+    const el = e.target;
+    const key = el && el.dataset && el.dataset.key;
+    if (!key) return;
+    const kind = el.dataset.kind;
+    let v;
+    if (kind === 'bool') v = el.checked;
+    else if (kind === 'text') v = el.value;
+    else if (kind === 'tool') v = parseInt(el.value, 10);
+    else if (kind === 'list') {
+      const parts = el.value.split(/[,;\s]+/).filter(Boolean);
+      const nums = parts.map(Number);
+      if (!parts.length || nums.some(n => !isFinite(n))) { markBad(el, key, `Enter ${el.dataset.err} as numbers separated by commas.`); schedule(); return; }
+      v = nums;
+    } else if (kind === 'optnum') {
+      const n = el.value.trim() === '' ? null : el.valueAsNumber;
+      v = n !== null && isFinite(n) && n > 0 ? n : null;
+    } else {
+      const n = el.valueAsNumber;
+      if (!isFinite(n)) { markBad(el, key, `Enter a number for ${el.dataset.err}.`); schedule(); return; }
+      v = kind === 'pct' ? n / 100 : n;
+    }
+    markOk(el, key);
+    if (key.startsWith('ladderWidths.')) {
+      const k = +key.split('.')[1];
+      while (state.ladderWidths.length <= k) state.ladderWidths.push(null);
+    }
+    setPath(state, key, v);
+    if (key === 'ladderSpeeds') state.ladderWidths = [];
+    if (key === 'layerHeight' || key === 'firstLayerZ') renderStackZ();
+    schedule();
+  }
+
+  // ------------------------------------------------------------ layer stack editor
+  function renderStack() {
+    const ol = $('#stack');
+    const L = state.layers, n = L.length;
+    ol.innerHTML = '';
+    for (let i = n - 1; i >= 0; i--) {
+      const [m, a] = L[i];
+      const li = document.createElement('li');
+      li.style.setProperty('--m', MV[m]);
+      li.innerHTML = `<span class="num" title="Layer ${i + 1}">${i + 1}</span>
+        <span class="seg tiny mats" role="group" aria-label="Material of layer ${i + 1}">${MATS.map(x => `<button type="button" style="--mc:${MV[x]}" aria-pressed="${x === m}" data-act="mat" data-i="${i}" data-v="${x}">${x}</button>`).join('')}</span>
+        <span class="seg tiny" role="group" aria-label="Line direction of layer ${i + 1}"><button type="button" aria-pressed="${a === 0}" data-act="dir" data-i="${i}" data-v="0" title="Lines along the strip">0°</button><button type="button" aria-pressed="${a === 90}" data-act="dir" data-i="${i}" data-v="90" title="Lines across the strip">90°</button></span>
+        <span class="acts">
+          <button type="button" class="icon" data-act="up" data-i="${i}" aria-label="Move layer ${i + 1} up"${i === n - 1 ? ' disabled' : ''}>↑</button>
+          <button type="button" class="icon" data-act="down" data-i="${i}" aria-label="Move layer ${i + 1} down"${i === 0 ? ' disabled' : ''}>↓</button>
+          <button type="button" class="icon" data-act="del" data-i="${i}" aria-label="Remove layer ${i + 1}"${n === 1 ? ' disabled' : ''}>×</button>
+        </span>`;
+      ol.appendChild(li);
+    }
+    renderStackZ();
+  }
+  function renderStackZ() {
+    const el = $('#stackZ');
+    if (el) el.textContent = `Layer 1 prints with the nozzle at Z ${fmt(state.firstLayerZ)} mm; each layer above adds ${fmt(state.layerHeight)} mm.`;
+  }
+  function buildStack() {
+    const int = (id, lo, hi) => Math.max(lo, Math.min(hi, parseInt($(id).value, 10) || 0));
+    const n1 = int('#qb-n1', 0, 50), n2 = int('#qb-n2', 0, 50);
+    const m1 = $('#qb-m1').value, m2 = $('#qb-m2').value, pat = $('#qb-pat').value;
+    const mats = [...Array(n1).fill(m1), ...Array(n2).fill(m2)];
+    if (!mats.length) { say('Choose at least one layer'); return false; }
+    const N = mats.length;
+    state.layers = mats.map((m, i) => [m, pat === 'along' ? 0 : pat === 'alt' ? (i % 2 ? 90 : 0) : (Math.min(i, N - 1 - i) % 2 ? 90 : 0)]);
+    return true;
+  }
+
+  // ------------------------------------------------------------ messages
+  function say(msg) {
+    const s = $('#status');
+    s.textContent = msg;
+    clearTimeout(say.t);
+    say.t = setTimeout(() => { s.textContent = ''; }, 3500);
+  }
+
+  // ------------------------------------------------------------ files
+  function saveFile(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  function autoName(p) {
+    if (p.mode === 'speed_ladder') return `speed_ladder_${p.ladderMaterial}_${p.ladderSpeeds.map(v => fmt(v)).join('-')}mms`;
+    const runs = G.runsOf(p.layers).map(r => r.mat + r.layers.length).join('');
+    return `bilayer_${fmt(p.length)}x${fmt(p.width)}_${runs}_${p.layers.map(l => l[1]).join('-')}${p.infill < 1 ? '_infill' + Math.round(p.infill * 100) : ''}`;
+  }
+  function baseName() {
+    const p = result ? result.params : params();
+    const own = state.name.trim().replace(/\.gcode$/i, '').replace(/[^A-Za-z0-9._-]+/g, '_');
+    if (own) return own + (p.mode === 'speed_ladder' ? '_speed_ladder' : '');
+    return autoName(p);
+  }
+  function downloadGcode() {
+    if (!result || $('#download').disabled) return;
+    saveFile(baseName() + '.gcode', result.gcode);
+    say('G-code downloaded');
+  }
+  async function copyText(text, okMsg) {
+    try { await navigator.clipboard.writeText(text); say(okMsg); return true; } catch (e) { return false; }
+  }
+
+  // ------------------------------------------------------------ clicks
+  function restoreFocus(sel) { const el = $(sel); if (el) el.focus(); }
+  function onClick(e) {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const act = b.dataset.act, i = +b.dataset.i;
+    const L = state.layers;
+    if (act === 'mat' || act === 'dir' || act === 'up' || act === 'down' || act === 'del' || act === 'add' || act === 'build') {
+      let focus = null;
+      if (act === 'mat') { L[i][0] = b.dataset.v; focus = `[data-act="mat"][data-i="${i}"][data-v="${b.dataset.v}"]`; }
+      else if (act === 'dir') { L[i][1] = +b.dataset.v; focus = `[data-act="dir"][data-i="${i}"][data-v="${b.dataset.v}"]`; }
+      else if (act === 'up' && i < L.length - 1) { [L[i], L[i + 1]] = [L[i + 1], L[i]]; focus = `[data-act="up"][data-i="${Math.min(i + 1, L.length - 2)}"]`; }
+      else if (act === 'down' && i > 0) { [L[i], L[i - 1]] = [L[i - 1], L[i]]; focus = `[data-act="down"][data-i="${Math.max(i - 1, 1)}"]`; }
+      else if (act === 'del' && L.length > 1) { L.splice(i, 1); focus = `[data-act="del"][data-i="${Math.min(i, L.length - 1)}"]`; }
+      else if (act === 'add') { L.push(L[L.length - 1].slice()); focus = '[data-act="add"]'; }
+      else if (act === 'build') { if (!buildStack()) return; focus = '[data-act="build"]'; say('Stack built'); }
+      renderStack();
+      if (focus) restoreFocus(focus);
+      schedule();
+    } else if (act === 'copylink') {
+      const url = linkURL();
+      copyText(url, 'Link copied').then(ok => {
+        if (ok) return;
+        const o = $('#linkOut');
+        o.hidden = false; o.value = url; o.focus(); o.select();
+        say('Copy the link from the box');
+      });
+    } else if (act === 'savejson') {
+      saveFile(baseName() + '_settings.json', JSON.stringify(state, null, 2), 'application/json');
+      say('Settings saved');
+    } else if (act === 'loadjson') {
+      $('#loadFile').click();
+    } else if (act === 'reset') {
+      if (b.dataset.armed) {
+        state = clone(DEFAULTS);
+        delete b.dataset.armed;
+        b.textContent = 'Reset to defaults';
+        afterStateReplaced();
+        say('Settings reset');
+      } else {
+        b.dataset.armed = '1';
+        b.textContent = 'Click again to reset';
+        setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Reset to defaults'; } }, 3000);
+      }
+    } else if (act === 'usespeed') {
+      const m = result.params.ladderMaterial, v = Math.round(+b.dataset.v * 10) / 10;
+      state.materials[m].speed = v;
+      fillForm();
+      schedule();
+      say(`Speed of ${m} set to ${fmt(v, 1)} mm/s`);
+    }
+  }
+  function afterStateReplaced() {
+    fillForm();
+    renderStack();
+    applyMode();
+    ladderSig = '';
+    schedule();
+  }
+
+  function applyMode() {
+    for (const b of $$('.mode button')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
+    for (const el of $$('[data-show]')) el.hidden = el.dataset.show !== state.mode;
+    document.body.classList.toggle('ladder', state.mode === 'speed_ladder');
+  }
+
+  // ------------------------------------------------------------ the page update
+  function params() {
+    const s = state;
+    return {
+      mode: s.mode, length: s.length, width: s.width,
+      lineWidth: s.lineWidth, layerHeight: s.layerHeight, firstLayerZ: s.firstLayerZ, infill: s.infill, stagger: s.stagger,
+      layers: s.layers.map(l => [l[0], l[1]]), materials: clone(s.materials),
+      leadInOffset: s.leadInOffset, leadInPitch: s.leadInPitch, leadOut: s.leadOut, wipe: s.wipe,
+      center: [s.centerX, s.centerY], travelSpeed: s.travelSpeed, zSafe: s.zSafe,
+      startGcode: s.startGcode, endGcode: s.endGcode, comments: s.comments,
+      ladderMaterial: s.ladderMaterial, ladderSpeeds: s.ladderSpeeds.slice(), ladderLineLength: s.ladderLineLength, ladderPitch: s.ladderPitch,
+    };
+  }
+
+  let pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; update(); });
+  }
+
+  function update() {
+    const p = params();
+    let errs = Object.values(fieldErr);
+    if (!errs.length) errs = G.validate(p).errors;
+    let res = null;
+    if (!errs.length) {
+      try { res = G.generate(p); } catch (e) { errs = [e.message || String(e)]; }
+    }
+    const box = $('#errors');
+    box.hidden = !errs.length;
+    box.innerHTML = errs.length ? `<p>Fix ${errs.length === 1 ? 'this' : 'these'} to update the G-code:</p><ul>${errs.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+    $('.plate').classList.toggle('stale', !!errs.length);
+    $('#download').disabled = !!errs.length;
+    $('#dlG').disabled = !!errs.length;
+    updateMaterialRows();
+    if (res) {
+      result = res;
+      $('#f-name').placeholder = autoName(p);
+      renderLegend();
+      renderLayerSelect();
+      Preview.setData(res);
+      renderBench();
+      if (res.mode === 'sample') { renderBend(); renderCross(); }
+      renderNotes();
+      GcodeView.set(res.lines);
+    }
+    persist();
+  }
+
+  function updateMaterialRows() {
+    const used = new Set(state.mode === 'speed_ladder' ? [state.ladderMaterial] : state.layers.map(l => l[0]));
+    for (const tr of $$('tr[data-mat]')) tr.classList.toggle('unused', !used.has(tr.dataset.mat));
+  }
+
+  function renderLegend() {
+    const p = result.params;
+    const used = p.mode === 'sample' ? [...new Set(p.layers.map(l => l[0]))] : [p.ladderMaterial];
+    $('#legend').innerHTML = used.map(m => `<span><i class="sw" style="--m:${MV[m]}"></i>${m}, printhead ${p.materials[m].tool + 1}</span>`).join('')
+      + `<span><i class="sw pale" style="--m:${MV[used[0]]}"></i>Faded: lead-in and tail, trimmed off</span>`
+      + '<span><i class="dot"></i>Valve opens</span><span><i class="sq"></i>Valve closes</span>'
+      + ($('#travelToggle').checked ? '<span><i class="dash"></i>Travel</span>' : '');
+  }
+
+  function renderLayerSelect() {
+    const sel = $('#layerSel'), p = result.params;
+    if (p.mode !== 'sample') return;
+    const cur = sel.value || 'all';
+    sel.innerHTML = '<option value="all">All layers</option>' + p.layers.map((l, i) => `<option value="${i}">Layer ${i + 1}: ${l[0]}, ${l[1]}°</option>`).join('');
+    sel.value = cur === 'all' || +cur < p.layers.length ? cur : 'all';
+    Preview.setOpt({ layer: sel.value });
+  }
+
+  // "At the printer"
+  let ladderSig = '';
+  function renderBench() {
+    const r = result, p = r.params, st = r.stats, el = $('#benchBody');
+    if (r.mode === 'speed_ladder') { renderLadderBench(); return; }
+    ladderSig = '';
+    const W = p.lineWidth, LH = p.layerHeight;
+    const mats = [...new Set(p.layers.map(l => l[0]))];
+    const switches = st.tools.length - 1;
+    let strip = 0;
+    for (const m of mats) strip += st.per[m].inPart * W * LH;
+    const fx = st.footprint.x1 - st.footprint.x0, fy = st.footprint.y1 - st.footprint.y0;
+    const rows = mats.map(m => {
+      const q = W * LH * p.materials[m].speed, s = st.per[m];
+      return `<tr><td><span class="chip" style="--m:${MV[m]}"><i></i>${m}</span></td>
+        <td>${p.materials[m].tool + 1} <span class="dim">T${p.materials[m].tool}</span></td>
+        <td>${fmt(q, 2)} µL/s <span class="dim">${fmt(q * 60, 0)} µL/min</span></td>
+        <td>${fmt(s.inPart * W * LH, 1)} µL</td>
+        <td>${fmt(s.len * W * LH, 1)} µL</td>
+        <td>${dur(s.time)}</td></tr>`;
+    }).join('');
+    el.innerHTML = `<div class="bench-grid"><dl class="kv">
+        <dt>Valve starts</dt><dd>${st.starts}${st.startsOutside === st.starts ? (st.starts === 1 ? ', on the lead-in outside the strip' : ', all on lead-ins outside the strip') : ''}</dd>
+        <dt>Printhead switches</dt><dd>${switches}${switches ? ` (${st.tools.join(' then ')})` : ''}</dd>
+        <dt>Moves take</dt><dd>about ${dur(st.totalTime)}${switches ? ', plus the time to switch printheads' : ''}</dd>
+        <dt>Footprint</dt><dd>${fmt(fx, 1)} × ${fmt(fy, 1)} mm, ${fmt(p.layers.length * LH, 2)} mm high in ${p.layers.length} layers</dd>
+        <dt>Strip after trimming</dt><dd>${fmt(strip, 0)} µL, so about ${fmt(strip * state.density, 0)} mg</dd>
+      </dl>
+      <div class="tablewrap"><table class="mt">
+        <thead><tr><th scope="col">Material</th><th scope="col">Printhead</th><th scope="col">Flow needed at ${fmt(W)} × ${fmt(LH)} mm</th><th scope="col">In the strip</th><th scope="col">With lead-in and tail</th><th scope="col">Time</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+  }
+
+  function renderLadderBench() {
+    const p = result.params, el = $('#benchBody');
+    const sig = JSON.stringify([p.ladderSpeeds, p.ladderMaterial]);
+    if (sig !== ladderSig) {
+      ladderSig = sig;
+      el.innerHTML = `<p>Lines are numbered from the lead-in side. Line 1 is the one next to the lead-in.</p>
+        <div class="tablewrap"><table class="mt" id="ladderTable">
+          <thead><tr><th scope="col">Line</th><th scope="col">Speed</th><th scope="col">Measured width</th><th scope="col">Flow this implies</th></tr></thead>
+          <tbody>${p.ladderSpeeds.map((v, k) => `<tr><td>${k + 1}</td><td>${fmt(v)} mm/s</td>
+            <td><input type="number" inputmode="decimal" step="0.01" min="0" data-key="ladderWidths.${k}" data-kind="optnum" aria-label="Measured width of line ${k + 1}"> mm</td>
+            <td data-q="${k}">–</td></tr>`).join('')}</tbody></table></div>
+        <div class="calc" id="ladderCalc"></div>`;
+      for (const inp of $$('#ladderTable input')) {
+        const v = state.ladderWidths[+inp.dataset.key.split('.')[1]];
+        inp.value = v ? fmtIn(v) : '';
+      }
+    }
+    const qs = [];
+    p.ladderSpeeds.forEach((v, k) => {
+      const w = state.ladderWidths[k], cell = $(`[data-q="${k}"]`);
+      if (w > 0) { const q = w * p.layerHeight * v; qs.push(q); cell.textContent = `${fmt(q, 2)} µL/s`; }
+      else cell.textContent = '–';
+    });
+    const calc = $('#ladderCalc'), m = p.ladderMaterial;
+    if (!qs.length) {
+      calc.innerHTML = `<p class="fine">At a fixed pressure the flow stays about the same, so the line gets narrower as the head moves faster. Enter the widths you measure and this works out the speed for a ${fmt(p.lineWidth)} mm line.</p>`;
+      return;
+    }
+    const q = median(qs), vStar = q / (p.lineWidth * p.layerHeight);
+    const spread = qs.length > 1 ? (Math.max(...qs) / Math.min(...qs) - 1) * 100 : 0;
+    calc.innerHTML = `<p>Median flow ${fmt(q, 2)} µL/s (${fmt(q * 60, 0)} µL/min). For ${fmt(p.lineWidth)} mm lines at ${fmt(p.layerHeight)} mm layers, print ${m} at <strong>${fmt(vStar, 1)} mm/s</strong>.</p>
+      ${spread > 30 ? `<p class="fine">The flow differs by ${fmt(spread, 0)} % between lines, so at some speeds the line is not being pressed to the layer height. Trust the lines near the target width most.</p>` : ''}
+      <button type="button" class="btn small" data-act="usespeed" data-v="${vStar}">Use ${fmt(vStar, 1)} mm/s for ${m}</button>`;
+  }
+
+  // "Predicted bend"
+  function renderBend() {
+    const p = result.params, svg = $('#bendSvg'), txt = $('#bendText');
+    const b = G.bend(p, state.eRatio, state.mismatch);
+    if (!b.ok) { svg.innerHTML = ''; svg.setAttribute('hidden', ''); txt.textContent = b.reason; return; }
+    svg.removeAttribute('hidden');
+    if (b.kappa === 0) { svg.innerHTML = ''; svg.setAttribute('hidden', ''); txt.textContent = 'With no difference in swelling the strip stays flat.'; return; }
+    const L = p.length, h = b.h, k = Math.abs(b.kappa), c = b.kappa > 0 ? 1 : -1;
+    const R = 1 / k, theta = k * L;
+    const th = Math.min(theta, 2 * Math.PI - 0.3);
+    const flat = theta < 1e-3;
+    const pt = (dz, t) => {                         // t in [-1, 1] along the strip, dz from the mid-plane
+      if (flat) return [t * L / 2, dz];
+      const phi = t * th / 2, r = R - c * dz;
+      return [r * Math.sin(phi), c * R - c * r * Math.cos(phi)];
+    };
+    const band = (z0, z1, ex) => {
+      const N = 120, a = [];
+      for (let i = 0; i <= N; i++) a.push(pt(z1 * ex, -1 + 2 * i / N));
+      for (let i = N; i >= 0; i--) a.push(pt(z0 * ex, -1 + 2 * i / N));
+      return a;
+    };
+    const VW = 320, VH = 170, pad = 12;
+    const fit = pts => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      return { x0, x1, y0, y1, s: Math.min((VW - 2 * pad) / Math.max(x1 - x0, 1e-6), (VH - 2 * pad) / Math.max(y1 - y0, 1e-6)) };
+    };
+    const ghost = [[-L / 2, -h / 2], [L / 2, -h / 2], [L / 2, h / 2], [-L / 2, h / 2]];
+    let ex = 1;
+    let f = fit(band(-h / 2, h / 2, 1).concat(ghost));
+    if (h * f.s < 6) { ex = 6 / (h * f.s); f = fit(band(-h / 2, h / 2, ex).concat(ghost.map(([x, y]) => [x, y * ex]))); }
+    const X = x => (pad + (VW - 2 * pad - f.s * (f.x1 - f.x0)) / 2 + (x - f.x0) * f.s).toFixed(1);
+    const Y = y => (VH - pad - (VH - 2 * pad - f.s * (f.y1 - f.y0)) / 2 - (y - f.y0) * f.s).toFixed(1);
+    const poly = (a, style) => `<path d="M${a.map(([x, y]) => X(x) + ' ' + Y(y)).join('L')}Z" style="${style}"/>`;
+    // bottom material occupies z from -h/2 to -h/2 + hb, top the rest
+    const zb = -h / 2 + b.hb;
+    svg.innerHTML =
+      poly(ghost.map(([x, y]) => [x, y * ex]), 'fill:none;stroke:var(--ink-3);stroke-dasharray:3 3;stroke-width:1')
+      + poly(band(-h / 2, zb, ex), `fill:${MV[b.bottom]}`)
+      + poly(band(zb, h / 2, ex), `fill:${MV[b.top]}`);
+    const deg = Math.abs(b.angleDeg), turns = deg / 360;
+    const outside = b.kappa > 0 ? b.bottom : b.top;
+    let t = `Curl radius about <strong>${fmt(Math.abs(b.radius), 1)} mm</strong>. The ${fmt(L)} mm strip bends through ${fmt(deg, 0)}°${turns >= 0.95 ? `, about ${fmt(turns, 1)} turns` : ''}, with ${outside} on the outside. The dashed outline is the strip as printed.`;
+    if (ex > 1.05) t += ` Thickness is drawn ${fmt(ex, 0)}× for visibility.`;
+    t += `<br><span class="fine">Bottom ${b.bottom}: ${b.nb} ${b.nb === 1 ? 'layer' : 'layers'}, ${fmt(b.hb, 2)} mm. Top ${b.top}: ${b.nt} ${b.nt === 1 ? 'layer' : 'layers'}, ${fmt(b.ht, 2)} mm. For this modulus ratio the strongest curl comes at bottom:top = ${fmt(b.optRatio, 2)}; this stack reaches ${fmt(b.efficiency * 100, 0)} % of that.</span>`;
+    txt.innerHTML = t;
+  }
+
+  // "Cross-section"
+  function renderCross() {
+    const p = result.params, n = p.layers.length, lh = p.layerHeight;
+    const sideWin = Math.min(p.length, 6), endWin = Math.min(p.width, 8);
+    const sc = Math.min(300 / Math.max(sideWin, endWin), 110 / (n * lh));
+    drawXs($('#xsSide'), 'side', sideWin, sc);
+    drawXs($('#xsEnd'), 'end', endWin, sc);
+    $('#xsSideCap').textContent = `From the long side, middle ${fmt(sideWin)} mm of the length. Round ends are lines running across.`;
+    $('#xsEndCap').textContent = `From the end, ${endWin < p.width ? `middle ${fmt(endWin)} mm of the` : 'the full'} width. Round ends are lines running along. Both to scale.`;
+  }
+  function drawXs(svg, kind, win, sc) {
+    const p = result.params, L = p.layers, n = L.length, lh = p.layerHeight, w = p.lineWidth;
+    const left = 22, top = 2, bottom = 4;
+    const Wpx = win * sc, Hpx = n * lh * sc;
+    const vw = left + Wpx + 2, vh = top + Hpx + bottom;
+    svg.setAttribute('viewBox', `0 0 ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+    svg.setAttribute('width', vw.toFixed(0));
+    svg.setAttribute('height', vh.toFixed(0));
+    const beadAngle = kind === 'side' ? 90 : 0;
+    const clip = 'xsclip-' + kind;
+    let out = `<defs><clipPath id="${clip}"><rect x="${left}" y="0" width="${Wpx.toFixed(2)}" height="${vh.toFixed(2)}"/></clipPath></defs><g clip-path="url(#${clip})">`;
+    for (let i = 0; i < n; i++) {
+      const [m, a] = L[i];
+      const y = top + (n - 1 - i) * lh * sc;
+      if (a === beadAngle) {
+        for (const c of G.linePositions(p, i)) {
+          if (c + w / 2 < -win / 2 || c - w / 2 > win / 2) continue;
+          const x = left + (c - w / 2 + win / 2) * sc;
+          out += `<rect x="${x.toFixed(2)}" y="${(y + 0.4).toFixed(2)}" width="${(w * sc).toFixed(2)}" height="${Math.max(0.5, lh * sc - 0.8).toFixed(2)}" rx="${(Math.min(w, lh) * sc / 2).toFixed(2)}" style="fill:${MV[m]}"/>`;
+        }
+      } else {
+        out += `<rect x="${left}" y="${(y + 0.4).toFixed(2)}" width="${Wpx.toFixed(2)}" height="${Math.max(0.5, lh * sc - 0.8).toFixed(2)}" style="fill:${MV[m]}"/>`;
+      }
+    }
+    out += `</g><line x1="${left}" x2="${(left + Wpx).toFixed(2)}" y1="${(top + Hpx + 1).toFixed(2)}" y2="${(top + Hpx + 1).toFixed(2)}" style="stroke:var(--axis);stroke-width:1.5"/>`;
+    if (lh * sc >= 9) {
+      for (let i = 0; i < n; i++) {
+        const y = top + (n - 1 - i) * lh * sc + lh * sc / 2;
+        out += `<text x="${left - 6}" y="${y.toFixed(2)}" text-anchor="end" dominant-baseline="central">${i + 1}</text>`;
+      }
+    }
+    svg.innerHTML = out;
+  }
+
+  // "Before you print"
+  function renderNotes() {
+    const items = result.warnings.map(t => ({ t, warn: true }));
+    if (result.mode === 'sample') {
+      const b = G.bend(result.params, state.eRatio, state.mismatch);
+      if (b.ok && Math.abs(b.angleDeg) > 300) {
+        items.push({ warn: true, t: `The estimate curls the strip through ${fmt(Math.abs(b.angleDeg), 0)}°. Past about 300° the ends touch and the angle gets hard to measure; a shorter strip keeps it readable.` });
+      }
+      items.push({ t: 'Trim the lead-ins and tails after crosslinking. They carry the start and stop of each extrusion.' });
+    }
+    items.push({ t: 'Dry-run once without a cartridge: check that X0 Y0 is where you expect and that the head clears the print at the safe height.' });
+    items.push({ t: 'Each printing move carries E1, which opens the valve on the BIO X; T0, T1 and T2 select printheads 1, 2 and 3. Pressure is still set on the printer.' });
+    $('#notes').innerHTML = items.map(i => `<li${i.warn ? ' class="warn"' : ''}>${esc(i.t)}</li>`).join('');
+  }
+
+  // ------------------------------------------------------------ G-code panel
+  const GcodeView = (() => {
+    const box = $('#gcodeBox'), code = $('#code'), gut = $('#gut'), txt = $('#txt'), hl = $('#hl');
+    const LH = 18, PAD = 8;
+    let current = null, count = 0;
+    function set(lines) {
+      count = lines.length;
+      gut.textContent = lines.map((_, i) => i + 1).join('\n');
+      txt.textContent = lines.join('\n');
+      $('#gcodeCount').textContent = `${count} lines`;
+      highlight(current);
+    }
+    function highlight(line) {
+      current = line;
+      if (!line || line > count) { hl.hidden = true; return; }
+      hl.hidden = false;
+      const top = PAD + (line - 1) * LH;
+      hl.style.top = top + 'px';
+      if (box.open && (top < code.scrollTop || top > code.scrollTop + code.clientHeight - LH)) code.scrollTop = Math.max(0, top - code.clientHeight / 2);
+    }
+    code.addEventListener('click', e => {
+      if (String(window.getSelection() || '').length) return;
+      const r = code.getBoundingClientRect();
+      const line = Math.floor((e.clientY - r.top + code.scrollTop - PAD) / LH) + 1;
+      if (line >= 1 && line <= count) Preview.seekLine(line);
+    });
+    return { set, highlight };
+  })();
+
+  // ------------------------------------------------------------ toolpath preview
+  const Preview = (() => {
+    const cv = $('#cv'), wrap = cv.parentElement, ctx = cv.getContext('2d'), coords = $('#coords');
+    const opt = { layer: 'all', bead: true, travel: false };
+    let res = null, groups = [], segT = [], total = 0, boundsKey = '', marks = [];
+    let s = 10, ox = 0, oy = 0, W = 300, H = 200, dpr = 1, col = {}, userView = false, font = 'system-ui';
+    let playT = null, playing = false, speed = 30, lastTs = 0;
+
+    function colors() {
+      const cs = getComputedStyle(document.documentElement);
+      const g = v => cs.getPropertyValue(v).trim();
+      col = { surface: g('--surface'), ink: g('--ink'), ink2: g('--ink-2'), ink3: g('--ink-3'), grid: g('--grid'), axis: g('--axis'), A: g('--mat-a'), B: g('--mat-b'), C: g('--mat-c'), open: g('--open'), close: g('--close') };
+      font = getComputedStyle(document.body).fontFamily;
+    }
+    function size() {
+      const r = wrap.getBoundingClientRect();
+      W = Math.max(100, r.width); H = Math.max(100, r.height);
+      dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    }
+    function fit() {
+      if (!res) return;
+      const b = res.stats.bounds, pl = 44 + (res.stats.rungs ? 64 : 0), pr = 16, pt = 14, pb = 26;
+      const bw = Math.max(1, b.x1 - b.x0), bh = Math.max(1, b.y1 - b.y0);
+      s = Math.max(0.5, Math.min((W - pl - pr) / bw, (H - pt - pb) / bh));
+      ox = pl + (W - pl - pr - s * bw) / 2 - s * b.x0;
+      oy = pt + (H - pt - pb - s * bh) / 2 + s * b.y1;
+    }
+    const X = x => ox + x * s, Y = y => oy - y * s;
+
+    function setData(r) {
+      res = r;
+      groups = [];
+      let g = null;
+      r.segs.forEach((sg, i) => {
+        const key = sg.on ? `${sg.mat}|${sg.role}|${sg.layer}|${sg.run}` : 'travel';
+        if (!g || g.key !== key) { g = { key, i0: i, i1: i, on: sg.on, mat: sg.mat, role: sg.role, layer: sg.layer }; groups.push(g); }
+        g.i1 = i;
+      });
+      segT = []; total = 0;
+      for (const sg of r.segs) { total += sg.t; segT.push(total); }
+      marks = [];
+      r.segs.forEach((sg, i) => {
+        if (!sg.on) return;
+        if (i === 0 || !r.segs[i - 1].on) marks.push({ i, x: sg.x0, y: sg.y0, open: true, layer: sg.layer });
+        if (i === r.segs.length - 1 || !r.segs[i + 1].on) marks.push({ i, x: sg.x1, y: sg.y1, open: false, layer: sg.layer });
+      });
+      const b = r.stats.bounds, key = [b.x0, b.x1, b.y0, b.y1].map(v => v.toFixed(2)).join();
+      if (key !== boundsKey) { boundsKey = key; userView = false; fit(); }
+      if (playT !== null && playT > total) playT = null;
+      cv.setAttribute('aria-label', r.mode === 'sample'
+        ? `Toolpath seen from above: ${r.params.layers.length} layers, ${r.stats.starts} valve starts, all outside the strip.`
+        : `Toolpath seen from above: speed ladder with ${r.params.ladderSpeeds.length} lines.`);
+      draw();
+      syncPlay();
+    }
+    function setOpt(o) { Object.assign(opt, o); draw(); }
+
+    function locate(t) {
+      let lo = 0, hi = segT.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (segT[mid] < t) lo = mid + 1; else hi = mid; }
+      const sg = res.segs[lo], start = segT[lo] - sg.t;
+      return { i: lo, f: sg.t > 0 ? Math.min(1, Math.max(0, (t - start) / sg.t)) : 1 };
+    }
+    function vis(g) {
+      if (!g.on) return opt.travel ? 1 : 0;
+      if (opt.layer === 'all' || res.mode !== 'sample') return 1;
+      const sel = +opt.layer;
+      if (g.layer === sel) return 1;
+      return g.layer < sel ? 0.14 : 0;
+    }
+    function trace(g, cur) {
+      const segs = res.segs;
+      ctx.beginPath();
+      ctx.moveTo(X(segs[g.i0].x0), Y(segs[g.i0].y0));
+      const lastFull = cur && cur.i <= g.i1 ? cur.i - 1 : g.i1;
+      for (let j = g.i0; j <= lastFull; j++) ctx.lineTo(X(segs[j].x1), Y(segs[j].y1));
+      if (cur && cur.i >= g.i0 && cur.i <= g.i1) {
+        const sg = segs[cur.i];
+        ctx.lineTo(X(sg.x0 + (sg.x1 - sg.x0) * cur.f), Y(sg.y0 + (sg.y1 - sg.y0) * cur.f));
+      }
+    }
+    function label(text, x, y, align, base) {
+      ctx.textAlign = align; ctx.textBaseline = base;
+      ctx.lineWidth = 3; ctx.strokeStyle = col.surface; ctx.strokeText(text, x, y);
+      ctx.fillText(text, x, y);
+    }
+
+    function draw() {
+      if (!res) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      ctx.fillStyle = col.surface;
+      ctx.fillRect(0, 0, W, H);
+
+      // grid
+      const stepOpts = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
+      const st = stepOpts.find(v => v * s >= 46) || 200, dec = st < 1 ? 1 : 0;
+      const xa = Math.ceil(-ox / s / st), xb = Math.floor((W - ox) / s / st);
+      const ya = Math.ceil((oy - H) / s / st), yb = Math.floor(oy / s / st);
+      ctx.lineWidth = 1; ctx.strokeStyle = col.grid; ctx.beginPath();
+      for (let k = xa; k <= xb; k++) { const px = Math.round(X(k * st)) + 0.5; ctx.moveTo(px, 0); ctx.lineTo(px, H); }
+      for (let k = ya; k <= yb; k++) { const py = Math.round(Y(k * st)) + 0.5; ctx.moveTo(0, py); ctx.lineTo(W, py); }
+      ctx.stroke();
+      ctx.strokeStyle = col.axis; ctx.beginPath();
+      const ax = Math.round(X(0)) + 0.5, ay = Math.round(Y(0)) + 0.5;
+      ctx.moveTo(ax, 0); ctx.lineTo(ax, H); ctx.moveTo(0, ay); ctx.lineTo(W, ay);
+      ctx.stroke();
+
+      // requested footprint
+      const p = res.params;
+      if (res.mode === 'sample') {
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = col.ink3; ctx.lineWidth = 1;
+        ctx.strokeRect(X(p.center[0] - p.length / 2), Y(p.center[1] + p.width / 2), p.length * s, p.width * s);
+        ctx.setLineDash([]);
+      }
+
+      const cur = playT === null ? null : locate(playT);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const bw = p.lineWidth * s;
+      for (const g of groups) {
+        if (cur && g.i0 > cur.i) break;
+        const v = vis(g);
+        if (!v) continue;
+        if (!g.on) {
+          ctx.globalAlpha = 0.9; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.strokeStyle = col.ink3;
+          trace(g, cur); ctx.stroke(); ctx.setLineDash([]);
+          continue;
+        }
+        const pale = g.role === 'lead-in' || g.role === 'tail';
+        ctx.globalAlpha = v * (pale ? 0.42 : 0.86);
+        ctx.strokeStyle = col[g.mat] || col.ink;
+        ctx.lineWidth = opt.bead ? Math.max(1.25, bw) : 1.6;
+        trace(g, cur); ctx.stroke();
+        if (opt.bead && bw >= 5 && !pale && v === 1) {
+          ctx.globalAlpha = 0.28; ctx.lineWidth = 1; ctx.strokeStyle = col.ink;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // valve marks
+      for (const mk of marks) {
+        if (cur && (mk.open ? mk.i > cur.i : mk.i >= cur.i)) continue;
+        if (res.mode === 'sample' && opt.layer !== 'all' && mk.layer > +opt.layer) continue;
+        const x = X(mk.x), y = Y(mk.y);
+        ctx.beginPath();
+        if (mk.open) ctx.arc(x, y, 5, 0, 2 * Math.PI); else ctx.rect(x - 4.5, y - 4.5, 9, 9);
+        ctx.fillStyle = mk.open ? col.open : col.close; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = col.surface; ctx.stroke();
+      }
+
+      // nozzle during playback
+      if (cur) {
+        const sg = res.segs[cur.i];
+        const x = X(sg.x0 + (sg.x1 - sg.x0) * cur.f), y = Y(sg.y0 + (sg.y1 - sg.y0) * cur.f);
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, 2 * Math.PI);
+        ctx.lineWidth = 2; ctx.strokeStyle = col.ink; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 2, 0, 2 * Math.PI); ctx.fillStyle = col.ink; ctx.fill();
+      }
+
+      // labels
+      ctx.font = `11px ${font}`;
+      ctx.fillStyle = col.ink3;
+      for (let k = xa; k <= xb; k++) { const px = X(k * st); if (px > 30 && px < W - 30) label((k * st).toFixed(dec), px, H - 5, 'center', 'bottom'); }
+      for (let k = ya; k <= yb; k++) { const py = Y(k * st); if (py > 12 && py < H - 22) label((k * st).toFixed(dec), 6, py, 'left', 'middle'); }
+      label('mm', W - 6, H - 5, 'right', 'bottom');
+      if (res.stats.rungs) {
+        ctx.font = `12px ${font}`; ctx.fillStyle = col.ink2;
+        for (const r of res.stats.rungs) label(`${fmt(r.v)} mm/s`, X(r.x) - 8, Y(r.y), 'right', 'middle');
+      }
+    }
+
+    // playback
+    function syncPlay() {
+      if (!res) return;
+      $('#playBtn').textContent = playing ? 'Pause' : playT === null ? 'Play' : 'Resume';
+      $('#scrub').value = playT === null ? 1000 : Math.round(playT / total * 1000);
+      $('#ptime').textContent = `${clock(playT === null ? total : playT)} / ${clock(total)}`;
+      const nl = $('#nowline');
+      if (playT === null) { nl.innerHTML = '<span>Play or drag the slider to follow the nozzle; click a G-code line to jump to it.</span>'; GcodeView.highlight(null); return; }
+      const c = locate(playT), sg = res.segs[c.i];
+      nl.innerHTML = `<span>Line ${sg.gline}</span><code>${esc(res.lines[sg.gline - 1] || '')}</code><span>Z ${fmt(sg.z0 + (sg.z1 - sg.z0) * c.f, 2)} mm</span><span>${sg.on ? `Printing ${sg.mat}` : 'Valve closed'}</span>`;
+      GcodeView.highlight(sg.gline);
+    }
+    function tick(ts) {
+      if (!playing) return;
+      const dt = lastTs ? (ts - lastTs) / 1000 : 0;
+      lastTs = ts;
+      playT = Math.min(total, (playT || 0) + dt * speed);
+      if (playT >= total) { playing = false; playT = null; }
+      draw(); syncPlay();
+      if (playing) requestAnimationFrame(tick);
+    }
+    function togglePlay() {
+      if (!res) return;
+      if (playing) { playing = false; syncPlay(); return; }
+      if (playT === null || playT >= total) playT = 0;
+      playing = true; lastTs = 0;
+      requestAnimationFrame(tick);
+      syncPlay();
+    }
+    function seekLine(line) {
+      if (!res) return;
+      const i = res.segs.findIndex(sg => sg.gline >= line);
+      if (i < 0) return;
+      playing = false;
+      playT = segT[i];
+      draw(); syncPlay();
+    }
+
+    function zoomAt(mx, my, f) {
+      const ns = Math.min(1200, Math.max(0.5, s * f)), k = ns / s;
+      ox = mx - (mx - ox) * k; oy = my - (my - oy) * k; s = ns;
+      userView = true; draw();
+    }
+    function refit() { userView = false; fit(); draw(); }
+
+    function init() {
+      colors(); size();
+      new ResizeObserver(() => { size(); if (!userView) fit(); draw(); }).observe(wrap);
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onScheme = () => { colors(); draw(); };
+      if (mq.addEventListener) mq.addEventListener('change', onScheme); else if (mq.addListener) mq.addListener(onScheme);
+      cv.addEventListener('wheel', e => {
+        e.preventDefault();
+        const r = cv.getBoundingClientRect();
+        zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
+      }, { passive: false });
+      let drag = null;
+      cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.classList.add('drag'); });
+      cv.addEventListener('pointermove', e => {
+        const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        coords.hidden = false;
+        coords.textContent = `X ${((mx - ox) / s).toFixed(2)}   Y ${((oy - my) / s).toFixed(2)} mm`;
+        if (drag) { ox = drag.ox + e.clientX - drag.x; oy = drag.oy + e.clientY - drag.y; userView = true; draw(); }
+      });
+      const endDrag = () => { drag = null; cv.classList.remove('drag'); };
+      cv.addEventListener('pointerup', endDrag);
+      cv.addEventListener('pointercancel', endDrag);
+      cv.addEventListener('pointerleave', () => { coords.hidden = true; });
+      cv.addEventListener('dblclick', refit);
+      cv.addEventListener('keydown', e => {
+        const k = e.key;
+        if (k === '+' || k === '=') zoomAt(W / 2, H / 2, 1.25);
+        else if (k === '-') zoomAt(W / 2, H / 2, 0.8);
+        else if (k === '0') refit();
+        else if (k === 'ArrowLeft') { ox += 40; userView = true; draw(); }
+        else if (k === 'ArrowRight') { ox -= 40; userView = true; draw(); }
+        else if (k === 'ArrowUp') { oy += 40; userView = true; draw(); }
+        else if (k === 'ArrowDown') { oy -= 40; userView = true; draw(); }
+        else return;
+        e.preventDefault();
+      });
+      $('#zoomIn').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.4));
+      $('#zoomOut').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.4));
+      $('#zoomFit').addEventListener('click', refit);
+      $('#playBtn').addEventListener('click', togglePlay);
+      $('#scrub').addEventListener('input', e => {
+        if (!res) return;
+        playing = false;
+        const v = +e.target.value;
+        playT = v >= 1000 ? null : total * v / 1000;
+        draw(); syncPlay();
+      });
+      $('#playSpeed').addEventListener('change', e => { speed = +e.target.value; });
+    }
+    return { init, setData, setOpt, seekLine, draw };
+  })();
+
+  // ------------------------------------------------------------ start
+  function setTopHeight() { document.documentElement.style.setProperty('--top-h', $('.top').offsetHeight + 'px'); }
+
+  buildForm();
+  state = loadInitial();
+  fillForm();
+  renderStack();
+  applyMode();
+  Preview.init();
+
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', e => { if (e.target.matches('select[data-key], input[type="checkbox"][data-key]')) onInput(e); });
+  document.addEventListener('click', onClick);
+  for (const b of $$('.mode button')) b.addEventListener('click', () => { state.mode = b.dataset.mode; applyMode(); schedule(); });
+  $('#download').addEventListener('click', downloadGcode);
+  $('#dlG').addEventListener('click', downloadGcode);
+  $('#copyG').addEventListener('click', () => {
+    if (!result) return;
+    copyText(result.gcode, 'G-code copied').then(ok => {
+      if (ok) return;
+      const r = document.createRange(); r.selectNodeContents($('#txt'));
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      say('Press Ctrl+C or Cmd+C to copy');
+    });
+  });
+  $('#layerSel').addEventListener('change', e => Preview.setOpt({ layer: e.target.value }));
+  $('#beadToggle').addEventListener('change', e => Preview.setOpt({ bead: e.target.checked }));
+  $('#travelToggle').addEventListener('change', e => { Preview.setOpt({ travel: e.target.checked }); if (result) renderLegend(); });
+  $('#loadFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    f.text().then(t => {
+      state = sanitize(JSON.parse(t));
+      afterStateReplaced();
+      say('Settings loaded');
+    }).catch(() => say('That file is not a settings file from this page'));
+    e.target.value = '';
+  });
+  window.addEventListener('hashchange', () => { const h = readHash(); if (h) { state = sanitize(h); afterStateReplaced(); } });
+  window.addEventListener('resize', setTopHeight);
+  setTopHeight();
+  update();
+})();
+</script>
+</body>
+</html>
