@@ -114,9 +114,9 @@ the `tests` folder.
 
 <a name="p-bilayer-gcode-licence"></a>
 
-#### Licence
-
-No licence is set yet. If others should be able to reuse this, add a `LICENSE` file
-(*Add file → Create new file*, name it `LICENSE`, and GitHub offers templates such as MIT).
+## Licence
+- Kód webu a `bilayer-gcode/`: MIT, viz [LICENSE](LICENSE).
+- `fazove-diagramy/`: **mimo licenci MIT.** Obsah vychází z materiálů kurzu FCH VUT
+  a je použit se svolením garanta, viz [fazove-diagramy/LICENSE](fazove-diagramy/LICENSE).
 
 [↑ zpět na obsah](#obsah)
