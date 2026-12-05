@@ -293,6 +293,13 @@ footer p { margin: 0 0 4px; max-width: 80ch; }
       <div class="plate-bar">
         <div class="legend" id="legend"></div>
         <div class="tools">
+          <span class="seg tiny" role="group" aria-label="Preview view">
+            <button type="button" id="view2d" aria-pressed="true" title="Seen from above">2D</button>
+            <button type="button" id="view3d" aria-pressed="false" title="3D view: drag to turn">3D</button>
+          </span>
+          <label id="zxWrap" hidden title="Stretch heights so thin layers are easier to see">Height <select id="zx" aria-label="Height exaggeration">
+            <option value="1">true</option><option value="2">×2</option><option value="4" selected>×4</option><option value="10">×10</option>
+          </select></label>
           <label data-show="sample">Show <select id="layerSel" aria-label="Layers to show"></select></label>
           <label><input type="checkbox" id="beadToggle" checked> True line width</label>
           <label><input type="checkbox" id="travelToggle"> Travel moves</label>
@@ -1822,8 +1829,8 @@ const BilayerGen = (() => {
   // ------------------------------------------------------------ toolpath preview
   const Preview = (() => {
     const cv = $('#cv'), wrap = cv.parentElement, ctx = cv.getContext('2d'), coords = $('#coords');
-    const opt = { layer: 'all', bead: true, travel: false };
-    let res = null, groups = [], segT = [], total = 0, boundsKey = '', marks = [];
+    const opt = { layer: 'all', bead: true, travel: false, view: '2d', zx: 4 };
+    let res = null, groups = [], segT = [], total = 0, boundsKey = '', marks = [], segGroup = [], zTop = 0;
     let s = 10, ox = 0, oy = 0, W = 300, H = 200, dpr = 1, col = {}, userView = false, font = 'system-ui';
     let playT = null, playing = false, speed = 30, lastTs = 0;
 
@@ -1852,31 +1859,37 @@ const BilayerGen = (() => {
 
     function setData(r) {
       res = r;
-      groups = [];
+      groups = []; segGroup = []; zTop = 0;
       let g = null;
       r.segs.forEach((sg, i) => {
         const key = sg.on ? `${sg.mat}|${sg.role}|${sg.layer}|${sg.run}|${sg.copy}` : 'travel';
         if (!g || g.key !== key) { g = { key, i0: i, i1: i, on: sg.on, mat: sg.mat, role: sg.role, layer: sg.layer }; groups.push(g); }
         g.i1 = i;
+        segGroup.push(groups.length - 1);
+        if (sg.on) zTop = Math.max(zTop, sg.z0, sg.z1);
       });
       segT = []; total = 0;
       for (const sg of r.segs) { total += sg.t; segT.push(total); }
       marks = [];
       r.segs.forEach((sg, i) => {
         if (!sg.on) return;
-        if (i === 0 || !r.segs[i - 1].on) marks.push({ i, x: sg.x0, y: sg.y0, open: true, layer: sg.layer });
-        if (i === r.segs.length - 1 || !r.segs[i + 1].on) marks.push({ i, x: sg.x1, y: sg.y1, open: false, layer: sg.layer });
+        if (i === 0 || !r.segs[i - 1].on) marks.push({ i, x: sg.x0, y: sg.y0, z: sg.z0, open: true, layer: sg.layer });
+        if (i === r.segs.length - 1 || !r.segs[i + 1].on) marks.push({ i, x: sg.x1, y: sg.y1, z: sg.z1, open: false, layer: sg.layer });
       });
-      const b = r.stats.bounds, key = [b.x0, b.x1, b.y0, b.y1].map(v => v.toFixed(2)).join();
-      if (key !== boundsKey) { boundsKey = key; userView = false; fit(); }
+      const b = r.stats.bounds, key = [b.x0, b.x1, b.y0, b.y1, zTop].map(v => v.toFixed(2)).join();
+      if (key !== boundsKey) { boundsKey = key; userView = false; userView3 = false; fit(); fit3d(); }
       if (playT !== null && playT > total) playT = null;
       cv.setAttribute('aria-label', r.mode === 'sample'
-        ? `Toolpath seen from above: ${r.offsets.length > 1 ? `${r.offsets.length} copies, ` : ''}${r.params.layers.length} layers, ${r.stats.starts} valve starts, all outside the sample.`
-        : `Toolpath seen from above: speed ladder with ${r.params.ladderSpeeds.length} lines.`);
+        ? `${opt.view === '3d' ? 'Toolpath in 3D' : 'Toolpath seen from above'}: ${r.offsets.length > 1 ? `${r.offsets.length} copies, ` : ''}${r.params.layers.length} layers, ${r.stats.starts} valve starts, all outside the sample.`
+        : `${opt.view === '3d' ? 'Toolpath in 3D' : 'Toolpath seen from above'}: speed ladder with ${r.params.ladderSpeeds.length} lines.`);
       draw();
       syncPlay();
     }
-    function setOpt(o) { Object.assign(opt, o); draw(); }
+    function setOpt(o) {
+      Object.assign(opt, o);
+      if ('zx' in o && !userView3) fit3d();
+      draw();
+    }
 
     function locate(t) {
       let lo = 0, hi = segT.length - 1;
@@ -1908,8 +1921,187 @@ const BilayerGen = (() => {
       ctx.fillText(text, x, y);
     }
 
+    // ---------------- 3D view: orthographic camera turning about the middle of the print
+    const AZ0 = -0.45, EL0 = 0.62;
+    const cam = { az: AZ0, el: EL0, s: 10, ox: 0, oy: 0, cx: 0, cy: 0, cz: 0, ca: 1, sa: 0, ce: 1, se: 0 };
+    let userView3 = false, fast = false;
+    function trig() { cam.ca = Math.cos(cam.az); cam.sa = Math.sin(cam.az); cam.ce = Math.cos(cam.el); cam.se = Math.sin(cam.el); }
+    // screen x, screen y, depth (larger = nearer the viewer); heights stretched by opt.zx
+    function proj(x, y, z) {
+      const dx = x - cam.cx, dy = y - cam.cy, dz = (z - cam.cz) * opt.zx;
+      const u = dx * cam.ca - dy * cam.sa, v = dx * cam.sa + dy * cam.ca;
+      return [cam.ox + u * cam.s, cam.oy - (v * cam.se + dz * cam.ce) * cam.s, -v * cam.ce + dz * cam.se];
+    }
+    // a direction in mm -> pixels on screen
+    const projVec = (x, y, z) => [(x * cam.ca - y * cam.sa) * cam.s, -((x * cam.sa + y * cam.ca) * cam.se + z * opt.zx * cam.ce) * cam.s];
+    function fit3d() {
+      if (!res) return;
+      const b = res.stats.bounds;
+      cam.cx = (b.x0 + b.x1) / 2; cam.cy = (b.y0 + b.y1) / 2; cam.cz = zTop / 2;
+      cam.ox = 0; cam.oy = 0; cam.s = 1; trig();
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const x of [b.x0, b.x1]) for (const y of [b.y0, b.y1]) for (const z of [0, zTop]) {
+        const q = proj(x, y, z);
+        x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+      }
+      const pad = 22, foot = 22;
+      cam.s = Math.max(0.5, Math.min((W - 2 * pad) / Math.max(1e-6, x1 - x0), (H - 2 * pad - foot) / Math.max(1e-6, y1 - y0)));
+      cam.ox = W / 2 - (x0 + x1) / 2 * cam.s;
+      cam.oy = (H - foot) / 2 - (y0 + y1) / 2 * cam.s;
+    }
+    // On-screen thickness of a bead lineWidth wide and layerHeight tall, running along t (mm), seen
+    // as the screen segment (sx, sy): the width of its elliptical cross-section across the segment.
+    function beadPx(t, sx, sy, w, lh) {
+      const hl = Math.hypot(t[0], t[1]);
+      const n = hl > 1e-9 ? projVec(-t[1] / hl * w / 2, t[0] / hl * w / 2, 0) : projVec(w / 2, 0, 0);
+      const vz = projVec(0, 0, lh / 2);
+      const L = Math.hypot(sx, sy);
+      const px = L > 0.5 ? -sy / L : 0, py = L > 0.5 ? sx / L : 1;
+      return Math.max(1, 2 * Math.hypot(n[0] * px + n[1] * py, vz[0] * px + vz[1] * py));
+    }
+    // colour helpers: mix with the background (for faded parts) and towards white or black (for shading)
+    const rgbOf = c => {
+      let m = /^#([0-9a-f]{6})$/i.exec(c || '');
+      if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+      m = /^rgba?\(([^)]+)\)/i.exec(c || '');
+      return m ? m[1].split(',').slice(0, 3).map(Number) : null;
+    };
+    const mixC = (a, b, f) => {
+      const A = rgbOf(a), B = rgbOf(b);
+      if (!A || !B) return a;
+      return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * f)).join(',')})`;
+    };
+
+    function draw3d() {
+      const p = res.params, segs = res.segs;
+      trig();
+      ctx.fillStyle = col.surface;
+      ctx.fillRect(0, 0, W, H);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const line = (a, b) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
+
+      // bed grid at Z 0
+      const b = res.stats.bounds;
+      const stepOpts = [0.5, 1, 2, 5, 10, 20, 50, 100];
+      const st = stepOpts.find(v => v * cam.s >= 28) || 100;
+      const kx0 = Math.floor(b.x0 / st) - 1, kx1 = Math.ceil(b.x1 / st) + 1, ky0 = Math.floor(b.y0 / st) - 1, ky1 = Math.ceil(b.y1 / st) + 1;
+      ctx.lineWidth = 1; ctx.strokeStyle = col.grid;
+      for (let k = kx0; k <= kx1; k++) line(proj(k * st, ky0 * st, 0), proj(k * st, ky1 * st, 0));
+      for (let k = ky0; k <= ky1; k++) line(proj(kx0 * st, k * st, 0), proj(kx1 * st, k * st, 0));
+      ctx.strokeStyle = col.axis;
+      if (kx0 * st <= 0 && kx1 * st >= 0) line(proj(0, ky0 * st, 0), proj(0, ky1 * st, 0));
+      if (ky0 * st <= 0 && ky1 * st >= 0) line(proj(kx0 * st, 0, 0), proj(kx1 * st, 0, 0));
+
+      // requested footprints on the bed
+      if (res.mode === 'sample') {
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = col.ink3; ctx.lineWidth = 1;
+        for (const [ox, oy] of res.offsets) {
+          const cx = p.center[0] + ox, cy = p.center[1] + oy;
+          const pts = [];
+          if (p.shape === 'disc') for (let k = 0; k <= 72; k++) { const a = k / 72 * 2 * Math.PI; pts.push(proj(cx + p.diameter / 2 * Math.cos(a), cy + p.diameter / 2 * Math.sin(a), 0)); }
+          else for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]) pts.push(proj(cx + dx * p.length / 2, cy + dy * p.width / 2, 0));
+          ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      // printed beads: layer by layer from the bed up, far to near within a layer
+      const cur = playT === null ? null : locate(playT);
+      const lastI = cur ? cur.i : segs.length - 1;
+      const items = [], trav = [];
+      for (let j = 0; j <= lastI; j++) {
+        const sg = segs[j], g = groups[segGroup[j]], v = vis(g);
+        if (!v) continue;
+        let x1 = sg.x1, y1 = sg.y1, z1 = sg.z1;
+        if (cur && j === cur.i) { x1 = sg.x0 + (sg.x1 - sg.x0) * cur.f; y1 = sg.y0 + (sg.y1 - sg.y0) * cur.f; z1 = sg.z0 + (sg.z1 - sg.z0) * cur.f; }
+        const a = proj(sg.x0, sg.y0, sg.z0), e = proj(x1, y1, z1);
+        if (!sg.on) { trav.push([a, e]); continue; }
+        const pale = g.role === 'lead-in' || g.role === 'tail';
+        items.push({ a, e, mat: sg.mat, f: v * (pale ? 0.42 : 1), pale, key: Math.max(sg.z0, z1), d: a[2] + e[2],
+          th: opt.bead ? beadPx([x1 - sg.x0, y1 - sg.y0, z1 - sg.z0], e[0] - a[0], e[1] - a[1], p.lineWidth, p.layerHeight) : 1.6 });
+      }
+      items.sort((m, n) => m.key - n.key || m.d - n.d);
+      const cache = {};
+      const shades = it => {
+        const k = it.mat + '|' + it.f;
+        if (!cache[k]) {
+          const base = mixC(col[it.mat] || col.ink, col.surface, 1 - it.f);
+          cache[k] = { base, dark: mixC(base, '#000000', 0.38), light: mixC(base, '#ffffff', 0.42) };
+        }
+        return cache[k];
+      };
+      const shaded = opt.bead && !fast;
+      for (let i0 = 0; i0 < items.length;) {
+        let i1 = i0;
+        while (i1 < items.length && items[i1].key === items[i0].key) i1++;
+        const passes = shaded ? ['dark', 'base', 'light'] : ['base'];
+        for (const pass of passes) {
+          for (let k = i0; k < i1; k++) {
+            const it = items[k];
+            if (pass !== 'base' && (it.pale || it.th < 3)) continue;
+            ctx.strokeStyle = shades(it)[pass];
+            if (pass === 'dark') { ctx.lineWidth = it.th + 1.4; line(it.a, it.e); }
+            else if (pass === 'base') { ctx.lineWidth = it.th; line(it.a, it.e); }
+            else {
+              const o = it.th * 0.2;
+              ctx.lineWidth = it.th * 0.32;
+              ctx.beginPath(); ctx.moveTo(it.a[0], it.a[1] - o); ctx.lineTo(it.e[0], it.e[1] - o); ctx.stroke();
+            }
+          }
+        }
+        i0 = i1;
+      }
+
+      // travel moves
+      if (trav.length) {
+        ctx.globalAlpha = 0.9; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.strokeStyle = col.ink3;
+        for (const [a, e] of trav) line(a, e);
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+      }
+
+      // valve marks
+      for (const mk of marks) {
+        if (cur && (mk.open ? mk.i > cur.i : mk.i >= cur.i)) continue;
+        if (res.mode === 'sample' && opt.layer !== 'all' && mk.layer > +opt.layer) continue;
+        const q = proj(mk.x, mk.y, mk.z);
+        ctx.beginPath();
+        if (mk.open) ctx.arc(q[0], q[1], 5, 0, 2 * Math.PI); else ctx.rect(q[0] - 4.5, q[1] - 4.5, 9, 9);
+        ctx.fillStyle = mk.open ? col.open : col.close; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = col.surface; ctx.stroke();
+      }
+
+      // nozzle during playback
+      if (cur) {
+        const sg = segs[cur.i];
+        const q = proj(sg.x0 + (sg.x1 - sg.x0) * cur.f, sg.y0 + (sg.y1 - sg.y0) * cur.f, sg.z0 + (sg.z1 - sg.z0) * cur.f);
+        const top = proj(sg.x0 + (sg.x1 - sg.x0) * cur.f, sg.y0 + (sg.y1 - sg.y0) * cur.f, sg.z0 + (sg.z1 - sg.z0) * cur.f + 6 / opt.zx);
+        ctx.lineWidth = 3; ctx.strokeStyle = col.ink; line(q, top);
+        ctx.beginPath(); ctx.arc(q[0], q[1], 3, 0, 2 * Math.PI); ctx.fillStyle = col.ink; ctx.fill();
+      }
+
+      // axes at the near corner of the bed, and how to move the view
+      ctx.font = `11px ${font}`; ctx.fillStyle = col.ink3;
+      const o = [kx0 * st, ky0 * st], L = st * 2;
+      const ax = [['X', [o[0] + L, o[1], 0]], ['Y', [o[0], o[1] + L, 0]], ['Z', [o[0], o[1], L / opt.zx]]];
+      const q0 = proj(o[0], o[1], 0);
+      for (const [name, pt] of ax) {
+        const q = proj(pt[0], pt[1], pt[2]);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = col.ink2;
+        line(q0, q);
+        label(name, q[0] + (q[0] - q0[0]) * 0.12, q[1] + (q[1] - q0[1]) * 0.12, 'center', 'middle');
+      }
+      label(`Grid ${fmt(st)} mm${opt.zx !== 1 ? ` · heights ×${opt.zx}` : ''}   ·   drag to turn, Shift+drag to move, wheel to zoom, double-click to reset`, 8, H - 6, 'left', 'bottom');
+    }
+
     function draw() {
       if (!res) return;
+      if (opt.view === '3d') {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([]);
+        draw3d();
+        return;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       ctx.setLineDash([]);
@@ -2044,15 +2236,40 @@ const BilayerGen = (() => {
     }
 
     function zoomAt(mx, my, f) {
+      if (opt.view === '3d') {
+        const ns = Math.min(3000, Math.max(0.5, cam.s * f)), k = ns / cam.s;
+        cam.ox = mx - (mx - cam.ox) * k; cam.oy = my - (my - cam.oy) * k; cam.s = ns;
+        userView3 = true; draw();
+        return;
+      }
       const ns = Math.min(1200, Math.max(0.5, s * f)), k = ns / s;
       ox = mx - (mx - ox) * k; oy = my - (my - oy) * k; s = ns;
       userView = true; draw();
     }
-    function refit() { userView = false; fit(); draw(); }
+    function refit() {
+      if (opt.view === '3d') { userView3 = false; fit3d(); }
+      else { userView = false; fit(); }
+      draw();
+    }
+    function turn(daz, del) {
+      cam.az += daz;
+      cam.el = Math.min(Math.PI / 2, Math.max(0.03, cam.el + del));
+      userView3 = true; draw();
+    }
+    function setView(v) {
+      opt.view = v;
+      $('#view2d').setAttribute('aria-pressed', String(v === '2d'));
+      $('#view3d').setAttribute('aria-pressed', String(v === '3d'));
+      $('#zxWrap').hidden = v !== '3d';
+      coords.hidden = true;
+      if (v === '3d' && !userView3) fit3d();
+      if (res) cv.setAttribute('aria-label', (cv.getAttribute('aria-label') || '').replace(/^Toolpath (seen from above|in 3D)/, v === '3d' ? 'Toolpath in 3D' : 'Toolpath seen from above'));
+      draw();
+    }
 
     function init() {
       colors(); size();
-      new ResizeObserver(() => { size(); if (!userView) fit(); draw(); }).observe(wrap);
+      new ResizeObserver(() => { size(); if (!userView) fit(); if (!userView3) fit3d(); draw(); }).observe(wrap);
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       const onScheme = () => { colors(); draw(); };
       if (mq.addEventListener) mq.addEventListener('change', onScheme); else if (mq.addListener) mq.addListener(onScheme);
@@ -2062,23 +2279,41 @@ const BilayerGen = (() => {
         zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
       }, { passive: false });
       let drag = null;
-      cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.classList.add('drag'); });
+      cv.addEventListener('pointerdown', e => {
+        cv.setPointerCapture(e.pointerId);
+        drag = { x: e.clientX, y: e.clientY, ox, oy, az: cam.az, el: cam.el, cox: cam.ox, coy: cam.oy, pan: e.shiftKey || e.button === 1 || e.button === 2 };
+        cv.classList.add('drag');
+      });
       cv.addEventListener('pointermove', e => {
         const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        if (opt.view === '3d') {
+          coords.hidden = true;
+          if (!drag) return;
+          const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          if (drag.pan) { cam.ox = drag.cox + dx; cam.oy = drag.coy + dy; }
+          else { cam.az = drag.az - dx * 0.008; cam.el = Math.min(Math.PI / 2, Math.max(0.03, drag.el + dy * 0.008)); }
+          userView3 = true; fast = true; draw();
+          return;
+        }
         coords.hidden = false;
         coords.textContent = `X ${((mx - ox) / s).toFixed(2)}   Y ${((oy - my) / s).toFixed(2)} mm`;
         if (drag) { ox = drag.ox + e.clientX - drag.x; oy = drag.oy + e.clientY - drag.y; userView = true; draw(); }
       });
-      const endDrag = () => { drag = null; cv.classList.remove('drag'); };
+      const endDrag = () => { drag = null; cv.classList.remove('drag'); if (fast) { fast = false; draw(); } };
+      cv.addEventListener('contextmenu', e => { if (opt.view === '3d') e.preventDefault(); });
       cv.addEventListener('pointerup', endDrag);
       cv.addEventListener('pointercancel', endDrag);
       cv.addEventListener('pointerleave', () => { coords.hidden = true; });
-      cv.addEventListener('dblclick', refit);
+      cv.addEventListener('dblclick', () => { if (opt.view === '3d') { cam.az = AZ0; cam.el = EL0; } refit(); });
       cv.addEventListener('keydown', e => {
         const k = e.key;
         if (k === '+' || k === '=') zoomAt(W / 2, H / 2, 1.25);
         else if (k === '-') zoomAt(W / 2, H / 2, 0.8);
         else if (k === '0') refit();
+        else if (opt.view === '3d' && k.startsWith('Arrow')) {
+          if (e.shiftKey) { cam.ox += k === 'ArrowLeft' ? 40 : k === 'ArrowRight' ? -40 : 0; cam.oy += k === 'ArrowUp' ? 40 : k === 'ArrowDown' ? -40 : 0; userView3 = true; draw(); }
+          else turn(k === 'ArrowLeft' ? 0.15 : k === 'ArrowRight' ? -0.15 : 0, k === 'ArrowUp' ? 0.1 : k === 'ArrowDown' ? -0.1 : 0);
+        }
         else if (k === 'ArrowLeft') { ox += 40; userView = true; draw(); }
         else if (k === 'ArrowRight') { ox -= 40; userView = true; draw(); }
         else if (k === 'ArrowUp') { oy += 40; userView = true; draw(); }
@@ -2098,8 +2333,11 @@ const BilayerGen = (() => {
         draw(); syncPlay();
       });
       $('#playSpeed').addEventListener('change', e => { speed = +e.target.value; });
+      $('#view2d').addEventListener('click', () => setView('2d'));
+      $('#view3d').addEventListener('click', () => setView('3d'));
+      $('#zx').addEventListener('change', e => setOpt({ zx: +e.target.value }));
     }
-    return { init, setData, setOpt, seekLine, draw };
+    return { init, setData, setOpt, seekLine, draw, setView };
   })();
 
   // ------------------------------------------------------------ start

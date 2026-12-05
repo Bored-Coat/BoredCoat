@@ -26,6 +26,9 @@ enter the measured widths and it works out the speed for your target line width.
   every copy before the printhead switches, in the same order each time, so there is still one
   switch per material change and every copy waits about the same time between materials. The
   preview numbers the copies in print order.
+- **3D preview:** the 2D/3D switch above the preview shows the toolpath as shaded beads you
+  can turn (drag), move (Shift+drag) and zoom (wheel), with heights stretched ×2–×10 if you
+  like, so thin layers are easy to see. Playback and the layer filter work in both views.
 
 ![The page with the default 0/90/90/0 strip](screenshot.png)
 
