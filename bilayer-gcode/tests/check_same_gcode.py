@@ -21,7 +21,8 @@ bs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bs)
 
 BASE = dict(
-    mode="sample", length=30.0, width=5.0, layerHeight=0.2, firstLayerZ=0.2, lineWidth=0.5, infill=1.0, stagger=True,
+    mode="sample", shape="rect", length=30.0, width=5.0, diameter=20.0, pattern="lines",
+    copiesX=1, copiesY=1, copyGap=3.0, layerHeight=0.2, firstLayerZ=0.2, lineWidth=0.5, infill=1.0, stagger=True,
     materials={m: dict(tool=t, speed=6.0, leadIn=40.0) for m, t in (("A", 0), ("B", 1), ("C", 2))},
     layers=[["A", 0], ["A", 90], ["B", 90], ["B", 0]], leadInOffset=4.0, leadInPitch=1.5, leadOut=3.0, wipe=5.0,
     center=[0.0, 0.0], travelSpeed=20.0, zSafe=10.0,
@@ -32,7 +33,8 @@ BASE = dict(
 
 def python_gcode(c):
     """Set the script's module-level parameters from c and return its G-code."""
-    bs.MODE, bs.LENGTH, bs.WIDTH = c["mode"], c["length"], c["width"]
+    bs.MODE, bs.SHAPE, bs.LENGTH, bs.WIDTH, bs.DIAMETER = c["mode"], c["shape"], c["length"], c["width"], c["diameter"]
+    bs.PATTERN, bs.COPIES_X, bs.COPIES_Y, bs.COPY_GAP = c["pattern"], c["copiesX"], c["copiesY"], c["copyGap"]
     bs.LAYER_HEIGHT, bs.FIRST_LAYER_Z = c["layerHeight"], c["firstLayerZ"]
     bs.LINE_WIDTH, bs.INFILL, bs.STAGGER = c["lineWidth"], c["infill"], c["stagger"]
     bs.LINE_SPACING, bs.W = bs.LINE_WIDTH / bs.INFILL, bs.LINE_WIDTH
@@ -70,6 +72,19 @@ NAMED = {
     "comments off": variant(comments=False),
     "start/end G-code with blank line": variant(endGcode="M84\nG4 P1000 ; wait", startGcode="G21\n\n; header\nG90"),
     "odd sizes": variant(length=25.3, width=7.1, lineWidth=0.41, layerHeight=0.15, firstLayerZ=0.12),
+    "disc": variant(shape="disc"),
+    "disc, no half-line shift, 0/90/0/90": variant(shape="disc", stagger=False, layers=[["A", 0], ["A", 90], ["B", 0], ["B", 90]]),
+    "small disc, odd line": variant(shape="disc", diameter=6.3, lineWidth=0.41, infill=0.8),
+    "gyroid strip": variant(pattern="gyroid", infill=0.5),
+    "gyroid strip, 100 %": variant(pattern="gyroid"),
+    "gyroid, many layers": variant(pattern="gyroid", infill=0.6, layers=[["A", 0]] * 6 + [["B", 0]] * 6, width=8.0),
+    "gyroid disc": variant(shape="disc", pattern="gyroid", infill=0.5),
+    "gyroid disc, odd sizes": variant(shape="disc", pattern="gyroid", diameter=13.7, infill=0.43, layerHeight=0.15, lineWidth=0.37),
+    "3 copies in a row": variant(copiesX=3),
+    "2 x 3 copies, gap 0": variant(copiesX=2, copiesY=3, copyGap=0.0),
+    "4 discs, gyroid, three materials": variant(shape="disc", pattern="gyroid", infill=0.6, copiesX=2, copiesY=2, diameter=12.0,
+                                                layers=[["A", 0], ["B", 90], ["C", 0]], center=[3.3, -1.7]),
+    "copies, comments off": variant(copiesX=2, copiesY=2, comments=False),
     "speed ladder": variant(mode="speed_ladder"),
     "speed ladder, custom": variant(mode="speed_ladder", ladderSpeeds=[4.5, 7, 9.25], ladderPitch=3.0, ladderLineLength=20.0,
                                     center=[5.0, -7.5], comments=False, ladderMaterial="B"),
@@ -94,6 +109,16 @@ def random_settings(rnd):
     c["center"] = [rnd.choice([0.0, round(rnd.uniform(-40, 40), rnd.choice([1, 2, 3, 4]))]) for _ in range(2)]
     c["travelSpeed"], c["zSafe"] = round(rnd.uniform(5, 40), 1), round(rnd.uniform(3, 20), 1)
     c["comments"] = rnd.random() < 0.7
+    if rnd.random() < 0.35:
+        c["shape"] = "disc"
+        c["diameter"] = round(rnd.uniform(3, 30), rnd.choice([0, 1, 2]))
+    if rnd.random() < 0.35:
+        c["pattern"] = "gyroid"
+        c["infill"] = rnd.choice([1.0, 0.7, 0.5, round(rnd.uniform(0.25, 1.0), 2)])
+        c["layers"] = c["layers"][:6]
+    if rnd.random() < 0.3:
+        c["copiesX"], c["copiesY"] = rnd.randint(1, 3), rnd.randint(1, 3)
+        c["copyGap"] = rnd.choice([0.0, 3.0, round(rnd.uniform(0, 10), 2)])
     if rnd.random() < 0.25:
         c["mode"] = "speed_ladder"
         c["ladderSpeeds"] = [rnd.choice([rnd.randint(1, 20), round(rnd.uniform(1, 20), 1) + 0.05]) for _ in range(rnd.randint(1, 10))]

@@ -154,6 +154,8 @@ footer a { color: inherit; }
 .stack .num { font: 600 13px var(--tech); color: var(--ink-2); text-align: right; }
 .stack .acts { justify-self: end; display: flex; gap: 1px; }
 .stack-end { color: var(--ink-3); font-size: 12px; }
+.stack.gyroid .dirs { opacity: 0.35; pointer-events: none; }
+.inp select { text-align: left; cursor: pointer; }
 .builder { margin-top: 12px; padding: 10px 10px 12px; border: 1px dashed var(--hair-2); border-radius: 6px; display: grid; gap: 7px; font-size: 13px; }
 .builder h3 { margin: 0; font: 600 13px var(--tech); }
 .builder .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -270,7 +272,7 @@ footer p { margin: 0 0 4px; max-width: 80ch; }
     <p>For CELLINK BIO X pneumatic printheads. Each material prints as one uninterrupted extrusion.</p>
   </div>
   <div class="seg mode" role="group" aria-label="What to print">
-    <button type="button" data-mode="sample" aria-pressed="true">Bilayer strip</button>
+    <button type="button" data-mode="sample" aria-pressed="true">Bilayer sample</button>
     <button type="button" data-mode="speed_ladder" aria-pressed="false">Speed ladder</button>
   </div>
   <div class="top-actions">
@@ -413,25 +415,133 @@ const BilayerGen = (() => {
   const spacing = p => p.lineWidth / p.infill;
   const lineCount = (p, across, staggered) => pyRoundInt((across - p.lineWidth) / spacing(p)) + 1 - (staggered ? 1 : 0);
 
-  // Back-and-forth path filling the length x width footprint, centred on (0, 0).
+  const isDisc = p => p.shape === 'disc';
+  const discR = p => p.diameter / 2 - p.lineWidth / 2;       // radius of the outermost line centres
+
+  // Back-and-forth path filling the footprint (length x width strip, or a disc), centred on (0, 0).
   // Returns the 4 mirror variants (one starting at each corner).
   function serpentine(p, angle, staggered) {
     if (angle !== 0 && angle !== 90) throw new Error('Line direction must be 0 or 90.');
-    const W = p.lineWidth, S = spacing(p);
-    const along = angle === 0 ? p.length : p.width;
-    const across = angle === 0 ? p.width : p.length;
+    const W = p.lineWidth, S = spacing(p), disc = isDisc(p);
+    const along = disc ? p.diameter : angle === 0 ? p.length : p.width;
+    const across = disc ? p.diameter : angle === 0 ? p.width : p.length;
     const half = along / 2 - W / 2;
     const n = lineCount(p, across, staggered);
     const b0 = -(n - 1) * S / 2;
     let pts = [];
-    for (let i = 0; i < n; i++) {
-      const b = b0 + i * S;
-      if (i % 2 === 0) pts.push([-half, b], [half, b]);
-      else pts.push([half, b], [-half, b]);
+    if (disc) {
+      // each line reaches the circle; lines shorter than one line width are left out
+      const r = discR(p);
+      let k = 0;
+      for (let i = 0; i < n; i++) {
+        const b = b0 + i * S;
+        const h = Math.sqrt(Math.max(0, r * r - b * b));
+        if (2 * h < W) continue;
+        if (k % 2 === 0) pts.push([-h, b], [h, b]);
+        else pts.push([h, b], [-h, b]);
+        k++;
+      }
+    } else {
+      for (let i = 0; i < n; i++) {
+        const b = b0 + i * S;
+        if (i % 2 === 0) pts.push([-half, b], [half, b]);
+        else pts.push([half, b], [-half, b]);
+      }
     }
     if (angle === 90) pts = pts.map(([a, b]) => [b, a]);
     const out = [];
     for (const sx of [1, -1]) for (const sy of [1, -1]) out.push(pts.map(([x, y]) => [sx * x, sy * y]));
+    return out;
+  }
+
+  // Gyroid: the lines where sin x cos y + sin y cos z + sin z cos x = 0 at the height of layer i, with a
+  // period of two line spacings, so neighbouring lines are one line spacing apart on average. Each line
+  // runs along X or along Y, whichever the gyroid gives at that height. The outermost line is held
+  // inside the footprint where its wave would leave it.
+  const gyroidStep = p => Math.max(spacing(p) / 6, 0.1);
+  function gyroidAlongX(p, i) {
+    const kz = i * p.layerHeight * Math.PI / spacing(p);
+    return Math.abs(Math.cos(kz)) >= Math.abs(Math.sin(kz));
+  }
+  function gyroidCurves(p, i) {
+    const W = p.lineWidth, S = spacing(p), PI = Math.PI, disc = isDisc(p);
+    const kz = i * p.layerHeight * PI / S;
+    const cz = Math.cos(kz), sz = Math.sin(kz);
+    const alongX = Math.abs(cz) >= Math.abs(sz);
+    const nx = lineCount(p, disc ? p.diameter : p.length, false);
+    const ny = lineCount(p, disc ? p.diameter : p.width, false);
+    const offX = nx % 2 === 1 ? S / 2 : 0, offY = ny % 2 === 0 ? S / 2 : 0;   // centres the lines in the footprint
+    const n = alongX ? ny : nx;
+    const offU = alongX ? offX : offY, offV = alongX ? offY : offX;
+    const r = discR(p);
+    const hu = disc ? r : (alongX ? p.length : p.width) / 2 - W / 2;
+    const hv = disc ? r : (alongX ? p.width : p.length) / 2 - W / 2;
+    const shift = alongX ? Math.floor(n / 2) : Math.floor((n + 1) / 2);
+    const b0 = -(n - 1) * S / 2;
+    const step = gyroidStep(p);
+    const curves = [];
+    for (let j = 0; j < n; j++) {
+      const b = b0 + j * S;
+      const ue = disc ? Math.sqrt(Math.max(0, r * r - b * b)) : hu;
+      if (disc && 2 * ue < W) continue;
+      const q = j - shift, qOdd = Math.abs(q % 2) === 1;
+      const s = alongX ? (qOdd ? 1 : -1) : (qOdd ? -1 : 1);
+      const m = alongX || !qOdd ? Math.floor(q / 2) : Math.floor(q / 2) + 1;
+      const N = Math.max(1, Math.ceil(2 * ue / step));
+      const pts = [];
+      for (let t = 0; t <= N; t++) {
+        const u = -ue + 2 * ue * t / N;
+        const ku = (u - offU) * PI / S;
+        let a, bb, c;
+        if (alongX) {
+          a = Math.sin(ku); bb = cz; c = -sz * Math.cos(ku);
+          if (bb < 0) { a = -a; bb = -bb; c = -c; }
+        } else {
+          a = sz; bb = Math.cos(ku); c = -cz * Math.sin(ku);
+          if (a < 0) { a = -a; bb = -bb; c = -c; }
+        }
+        const R = Math.sqrt(a * a + bb * bb);
+        const kv = Math.atan2(bb, a) + s * Math.acos(Math.max(-1, Math.min(1, c / R))) + 2 * PI * m;
+        const lim = disc ? Math.sqrt(Math.max(0, r * r - u * u)) : hv;
+        const v = Math.max(-lim, Math.min(lim, offV + kv * S / PI));
+        pts.push(alongX ? [u, v] : [v, u]);
+      }
+      curves.push(pts);
+    }
+    return { curves, alongX };
+  }
+  // The gyroid lines of layer i joined back and forth into one path. Returns 4 variants: starting at
+  // either outermost line, in either direction.
+  function gyroidVariants(p, i) {
+    const { curves } = gyroidCurves(p, i);
+    const join = (order, fwd0) => {
+      const pts = [];
+      order.forEach((cv, k) => { for (const xy of ((k % 2 === 0) === fwd0 ? cv : cv.slice().reverse())) pts.push(xy); });
+      return pts;
+    };
+    const rev = curves.slice().reverse();
+    return [join(curves, true), join(curves, false), join(rev, true), join(rev, false)];
+  }
+  function layerVariants(p, i, angle) {
+    return p.pattern === 'gyroid' ? gyroidVariants(p, i) : serpentine(p, angle, p.stagger && i % 2 === 1);
+  }
+  // Direction the lines of layer i mostly run in: 0 = along X, 90 = along Y.
+  const layerDir = (p, i) => (p.pattern === 'gyroid' ? (gyroidAlongX(p, i) ? 0 : 90) : p.layers[i][1]);
+
+  // Points strictly between a and b along the rim of a disc (5° steps), for the move to the next layer.
+  function rimArc(a, b) {
+    const PI = Math.PI;
+    const t0 = Math.atan2(a[1], a[0]);
+    let d = Math.atan2(b[1], b[0]) - t0;
+    if (d > PI) d -= 2 * PI;
+    else if (d < -PI) d += 2 * PI;
+    const n = Math.ceil(Math.abs(d) / (PI / 36));
+    const r0 = Math.sqrt(a[0] * a[0] + a[1] * a[1]), r1 = Math.sqrt(b[0] * b[0] + b[1] * b[1]);
+    const out = [];
+    for (let k = 1; k < n; k++) {
+      const f = k / n, t = t0 + d * f, rr = r0 + (r1 - r0) * f;
+      out.push([rr * Math.cos(t), rr * Math.sin(t)]);
+    }
     return out;
   }
 
@@ -444,14 +554,14 @@ const BilayerGen = (() => {
     return best;
   }
 
-  // Lead-in on the bed: passes parallel to X, the last one at y = y0 ending at (endX, y0),
-  // earlier passes stacked further out (side = +1/-1 in Y). Returns points in print order.
-  function leadInPath(p, endX, y0, side, length) {
-    const span = 2 * Math.abs(endX);
+  // Lead-in on the bed: passes parallel to X between -H and H, the last one at y = y0 ending at
+  // (endX, y0), earlier passes stacked further out (side = +1/-1 in Y). Returns points in print order.
+  function leadInPath(p, endX, y0, side, length, H) {
+    const span = 2 * H;
     const nPass = Math.max(1, Math.ceil(length / span));
-    if (!(nPass <= 2000)) throw new Error('The lead-in is too long for this strip.');
+    if (!(nPass <= 2000)) throw new Error('The lead-in is too long for this sample.');
     const pts = [[endX, y0]];
-    let x = endX;
+    let x = -H;
     for (let k = 0; k < nPass; k++) {
       x = -x;
       pts.push([x, y0 + side * k * p.leadInPitch]);
@@ -462,28 +572,37 @@ const BilayerGen = (() => {
 
   // ---------------------------------------------------------------- steps
   // pt = point, ext = valve on/off, prn = speeds, gc = literal G-code. Points carry meta for the preview.
-  function P(p, xy, z, m) {
-    return { k: 'pt', x: pyRound(p.center[0] + xy[0], 4), y: pyRound(p.center[1] + xy[1], 4), z: z === undefined ? null : z, m };
+  // ctr = where (0, 0) of the path goes on the printer: the centre, or the centre of one copy.
+  function P(p, ctr, xy, z, m) {
+    return { k: 'pt', x: pyRound(ctr[0] + xy[0], 4), y: pyRound(ctr[1] + xy[1], 4), z: z === undefined ? null : z, m };
   }
   const Pz = (z, m) => ({ k: 'pt', x: null, y: null, z, m });
 
-  function startRun(p, steps, mat, firstXY, z, m) {
+  // Travel to the start of an extrusion run; the printhead switch only where the material changes.
+  function startRun(p, steps, ctr, mat, firstXY, z, m, toolChange, note) {
     const mt = p.materials[mat];
     steps.push({ k: 'ext', on: false });
-    steps.push({ k: 'gc', text: `T${mt.tool} ; material ${mat}` });
-    steps.push({ k: 'prn', ps: mt.speed * 60, ts: p.travelSpeed * 60 });
-    steps.push(P(p, firstXY, p.zSafe, m));
+    if (toolChange) {
+      steps.push({ k: 'gc', text: `T${mt.tool} ; material ${mat}` });
+      steps.push({ k: 'prn', ps: mt.speed * 60, ts: p.travelSpeed * 60 });
+    }
+    if (note) steps.push({ k: 'gc', text: note });
+    steps.push(P(p, ctr, firstXY, p.zSafe, m));
     steps.push(Pz(z, m));
     steps.push({ k: 'ext', on: true });
   }
 
-  // Lead-out tail in the direction of the last move, valve off, wipe, lift.
-  function endRun(p, steps, last, prev, m) {
+  // Lead-out tail in the direction of the last move: tail end (valve still open) and wipe end (valve closed).
+  function tailOf(p, last, prev) {
     const d = dist(last, prev);
     const ux = (last[0] - prev[0]) / d, uy = (last[1] - prev[1]) / d;
-    steps.push(P(p, [last[0] + ux * p.leadOut, last[1] + uy * p.leadOut], undefined, { ...m, role: 'tail' }));
+    return [[last[0] + ux * p.leadOut, last[1] + uy * p.leadOut], [last[0] + ux * (p.leadOut + p.wipe), last[1] + uy * (p.leadOut + p.wipe)]];
+  }
+  // Tail, valve off, wipe, lift.
+  function endRun(p, steps, ctr, tail, wipe, m) {
+    steps.push(P(p, ctr, tail, undefined, { ...m, role: 'tail' }));
     steps.push({ k: 'ext', on: false });
-    steps.push(P(p, [last[0] + ux * (p.leadOut + p.wipe), last[1] + uy * (p.leadOut + p.wipe)], undefined, m));
+    steps.push(P(p, ctr, wipe, undefined, m));
     steps.push(Pz(p.zSafe, m));
   }
 
@@ -498,33 +617,84 @@ const BilayerGen = (() => {
     return runs;
   }
 
-  function buildSample(p) {
-    const steps = [];
-    const edge = { '-1': p.width / 2, '1': p.width / 2 };   // outermost |y| already used on each side
-    runsOf(p.layers).forEach(({ mat, layers }, r) => {
+  // The path of every run (block of consecutive layers of one material) for one sample centred on (0, 0).
+  function planRuns(p) {
+    const disc = isDisc(p);
+    const e0 = disc ? p.diameter / 2 : p.width / 2;
+    const edge = { '-1': e0, '1': e0 };                      // outermost |y| already used on each side
+    return runsOf(p.layers).map(({ mat, layers }, r) => {
       const side = r % 2 === 0 ? -1 : 1;                     // alternate lead-in side so strands never cross
       const [i0, angle0] = layers[0];
-      const variants = serpentine(p, angle0, p.stagger && i0 % 2 === 1);
-      const first = variants.find(v => v[0][1] * side > 0 && v[0][0] < 0);
-      if (!first) throw new Error('The strip is too small: it needs at least 2 lines across in every layer direction.');
+      const first = layerVariants(p, i0, angle0).find(v => v[0][1] * side > 0 && v[0][0] < 0);
+      if (!first) throw new Error('The sample is too small: it needs at least 2 lines across in every layer direction.');
       const yLead = side * (edge[side] + p.leadInOffset);
-      const lead = leadInPath(p, first[0][0], yLead, side, p.materials[mat].leadIn);
+      const lead = leadInPath(p, first[0][0], yLead, side, p.materials[mat].leadIn, disc ? discR(p) : Math.abs(first[0][0]));
       edge[side] = Math.abs(lead[0][1]);                     // next lead-in on this side goes further out
-      const base = { mat, run: r };
-      startRun(p, steps, mat, lead[0], p.firstLayerZ, { ...base, layer: i0, role: 'lead-in' });
-      for (const xy of lead.slice(1)) steps.push(P(p, xy, undefined, { ...base, layer: i0, role: 'lead-in' }));
       let here = lead[lead.length - 1], prev = null;
+      const parts = [];
       for (const [i, angle] of layers) {
-        const path = i === i0 ? first : nearestVariant(serpentine(p, angle, p.stagger && i % 2 === 1), here);
-        // Z step happens on the way, valve open
-        steps.push(P(p, path[0], layerZ(p, i), { ...base, layer: i, role: i === i0 ? 'lead-in' : 'layer' }));
-        for (const xy of path.slice(1)) steps.push(P(p, xy, undefined, { ...base, layer: i, role: 'layer' }));
+        const path = i === i0 ? first : nearestVariant(layerVariants(p, i, angle), here);
+        parts.push({ i, conn: disc && i !== i0 ? rimArc(here, path[0]) : [], path });
         here = path[path.length - 1];
         prev = path[path.length - 2];
       }
-      endRun(p, steps, here, prev, { ...base, layer: layers[layers.length - 1][0] });
+      // on a disc the tail leaves straight outward from the rim, not along it
+      const [tail, wipe] = tailOf(p, here, disc ? [0, 0] : prev);
+      return { mat, r, i0, last: layers[layers.length - 1][0], lead, parts, tail, wipe };
     });
-    return steps;
+  }
+
+  // Centres of the copies relative to the centre, in print order: rows from -Y to +Y, back and forth in X.
+  // Neighbours are spaced so that everything one copy prints, lead-ins, tails and wipes included,
+  // stays copyGap clear of the next.
+  function copyOffsets(p, runs) {
+    const nx = p.copiesX, ny = p.copiesY;
+    if (nx * ny === 1) return [[0, 0]];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const grow = xy => { x0 = Math.min(x0, xy[0]); x1 = Math.max(x1, xy[0]); y0 = Math.min(y0, xy[1]); y1 = Math.max(y1, xy[1]); };
+    for (const run of runs) {
+      run.lead.forEach(grow);
+      for (const pt of run.parts) { pt.conn.forEach(grow); pt.path.forEach(grow); }
+      grow(run.tail); grow(run.wipe);
+    }
+    const px = x1 - x0 + p.lineWidth + p.copyGap, py = y1 - y0 + p.lineWidth + p.copyGap;
+    const out = [];
+    for (let j = 0; j < ny; j++) {
+      for (let k = 0; k < nx; k++) {
+        const c = j % 2 === 0 ? k : nx - 1 - k;
+        out.push([(c - (nx - 1) / 2) * px, (j - (ny - 1) / 2) * py]);
+      }
+    }
+    return out;
+  }
+
+  // Each run is printed in every copy before the next run, so the printhead switches only between runs.
+  function buildSample(p) {
+    const runs = planRuns(p), offsets = copyOffsets(p, runs), nC = offsets.length;
+    const steps = [];
+    for (const run of runs) {
+      offsets.forEach(([ox, oy], c) => {
+        const ctr = [p.center[0] + ox, p.center[1] + oy];
+        const base = { mat: run.mat, run: run.r, copy: c };
+        startRun(p, steps, ctr, run.mat, run.lead[0], p.firstLayerZ, { ...base, layer: run.i0, role: 'lead-in' },
+          c === 0, nC > 1 ? `; copy ${c + 1} of ${nC}` : null);
+        for (const xy of run.lead.slice(1)) steps.push(P(p, ctr, xy, undefined, { ...base, layer: run.i0, role: 'lead-in' }));
+        for (const { i, conn, path } of run.parts) {
+          const mi = { ...base, layer: i, role: 'layer' };
+          // Z step happens on the way, valve open; on a disc the way follows the rim
+          if (conn.length) {
+            steps.push(P(p, ctr, conn[0], layerZ(p, i), mi));
+            for (const xy of conn.slice(1)) steps.push(P(p, ctr, xy, undefined, mi));
+            steps.push(P(p, ctr, path[0], undefined, mi));
+          } else {
+            steps.push(P(p, ctr, path[0], layerZ(p, i), { ...mi, role: i === run.i0 ? 'lead-in' : 'layer' }));
+          }
+          for (const xy of path.slice(1)) steps.push(P(p, ctr, xy, undefined, mi));
+        }
+        endRun(p, steps, ctr, run.tail, run.wipe, { ...base, layer: run.last });
+      });
+    }
+    return { steps, offsets };
   }
 
   function buildLadder(p) {
@@ -532,23 +702,24 @@ const BilayerGen = (() => {
     const half = p.ladderLineLength / 2;
     const n = p.ladderSpeeds.length;
     const yFirst = -(n - 1) * p.ladderPitch / 2;
-    const lead = leadInPath(p, -half, yFirst - p.ladderPitch, -1, p.materials[mat].leadIn);
-    const steps = [];
+    const lead = leadInPath(p, -half, yFirst - p.ladderPitch, -1, p.materials[mat].leadIn, half);
+    const steps = [], ctr = p.center;
     const base = { mat, run: 0, layer: 0 };
-    startRun(p, steps, mat, lead[0], p.firstLayerZ, { ...base, role: 'lead-in' });
-    for (const xy of lead.slice(1)) steps.push(P(p, xy, undefined, { ...base, role: 'lead-in' }));
+    startRun(p, steps, ctr, mat, lead[0], p.firstLayerZ, { ...base, role: 'lead-in' }, true, null);
+    for (const xy of lead.slice(1)) steps.push(P(p, ctr, xy, undefined, { ...base, role: 'lead-in' }));
     let x = -half, y = 0, prev = null;
     p.ladderSpeeds.forEach((v, k) => {
       y = yFirst + k * p.ladderPitch;
-      steps.push(P(p, [x, y], undefined, { ...base, role: 'ladder', rung: k }));
+      steps.push(P(p, ctr, [x, y], undefined, { ...base, role: 'ladder', rung: k }));
       steps.push({ k: 'prn', ps: v * 60, ts: null });
       steps.push({ k: 'gc', text: `; line ${k + 1}: ${v} mm/s` });
       prev = [x, y];
       x = -x;
-      steps.push(P(p, [x, y], undefined, { ...base, role: 'ladder', rung: k }));
+      steps.push(P(p, ctr, [x, y], undefined, { ...base, role: 'ladder', rung: k }));
     });
-    endRun(p, steps, [x, y], prev, base);
-    return steps;
+    const [tail, wipe] = tailOf(p, [x, y], prev);
+    endRun(p, steps, ctr, tail, wipe, base);
+    return { steps, offsets: [[0, 0]] };
   }
 
   // ---------------------------------------------------------------- BIO X G-code
@@ -595,7 +766,7 @@ const BilayerGen = (() => {
               x0: from.x, y0: from.y, z0: from.z, x1: mp.x, y1: mp.y, z1: mp.z,
               on: valve, f, out: out.length - 1,
               mat: m.mat || null, role: valve ? (m.role || 'layer') : 'travel',
-              layer: m.layer || 0, run: m.run || 0, rung: m.rung === undefined ? null : m.rung,
+              layer: m.layer || 0, run: m.run || 0, copy: m.copy || 0, rung: m.rung === undefined ? null : m.rung,
             });
           }
         }
@@ -618,7 +789,7 @@ const BilayerGen = (() => {
   }
 
   // ---------------------------------------------------------------- numbers for the page
-  function summarize(p, steps, segs) {
+  function summarize(p, steps, segs, offsets) {
     let starts = 0, valve = false;
     const tools = [];
     for (const s of steps) {
@@ -642,7 +813,7 @@ const BilayerGen = (() => {
         if (s.role === 'layer' || s.role === 'ladder') m.inPart += s.len;
         else if (s.role === 'lead-in') m.lead += s.len;
         else if (s.role === 'tail') m.tail += s.len;
-        if (s.role === 'layer') { grow(fp, s.x0, s.y0); grow(fp, s.x1, s.y1); }
+        if (s.role === 'layer' && s.copy === 0) { grow(fp, s.x0, s.y0); grow(fp, s.x1, s.y1); }
       } else {
         travelLen += s.len; travelTime += s.t;
       }
@@ -652,8 +823,11 @@ const BilayerGen = (() => {
     if (p.mode === 'sample' && isFinite(fp.x0)) {
       const h = p.lineWidth / 2;
       footprint = { x0: fp.x0 - h, x1: fp.x1 + h, y0: fp.y0 - h, y1: fp.y1 + h };
-      grow(bounds, p.center[0] - p.length / 2, p.center[1] - p.width / 2);
-      grow(bounds, p.center[0] + p.length / 2, p.center[1] + p.width / 2);
+      const hx = isDisc(p) ? p.diameter / 2 : p.length / 2, hy = isDisc(p) ? p.diameter / 2 : p.width / 2;
+      for (const [ox, oy] of offsets) {
+        grow(bounds, p.center[0] + ox - hx, p.center[1] + oy - hy);
+        grow(bounds, p.center[0] + ox + hx, p.center[1] + oy + hy);
+      }
     }
     let rungs = null;
     if (p.mode === 'speed_ladder') {
@@ -677,18 +851,26 @@ const BilayerGen = (() => {
         w.push(`Material ${m} is printed in ${byMat[m].length} separate blocks (layers ${where}). Each block adds its own lead-in, printhead switch and valve start.`);
       }
     }
-    if (p.infill < 1) {
+    const gyroid = p.pattern === 'gyroid';
+    if (p.infill < 1 && !gyroid) {
       for (const m of Object.keys(byMat)) {
         const angles = new Set(p.layers.filter(l => l[0] === m).map(l => l[1]));
         if (angles.size === 1) {
           const a = [...angles][0];
-          w.push(`At ${fmtN(p.infill * 100)} % infill, all ${m} lines run ${a === 0 ? 'along' : 'across'} the strip and touch only at the U-turns, so material ${m} won’t hold together as a sheet. Cross some ${m} layers or use 100 % infill.`);
+          w.push(`At ${fmtN(p.infill * 100)} % infill, all ${m} lines run ${a === 0 ? 'along X' : 'along Y'} and touch only at the U-turns, so material ${m} won’t hold together as a sheet. Cross some ${m} layers or use 100 % infill.`);
         }
       }
     }
+    if (gyroid && p.infill > 0.85) {
+      w.push(`At ${fmtN(p.infill * 100)} % infill the gyroid lines overlap where the waves come close, so gel piles up there. Gyroid is meant for open infill; try 30–70 %.`);
+    }
     if (st.footprint) {
       const fx = st.footprint.x1 - st.footprint.x0, fy = st.footprint.y1 - st.footprint.y0;
-      if (Math.abs(fx - p.length) > 0.02 * p.length || Math.abs(fy - p.width) > 0.02 * p.width) {
+      if (isDisc(p)) {
+        if (Math.abs(fx - p.diameter) > 0.02 * p.diameter || Math.abs(fy - p.diameter) > 0.02 * p.diameter) {
+          w.push(`The printed disc is ${fmtN(fx)} × ${fmtN(fy)} mm across rather than ${fmtN(p.diameter)} mm, because each layer holds a whole number of lines.`);
+        }
+      } else if (Math.abs(fx - p.length) > 0.02 * p.length || Math.abs(fy - p.width) > 0.02 * p.width) {
         w.push(`The printed footprint is ${fmtN(fx)} × ${fmtN(fy)} mm rather than ${fmtN(p.length)} × ${fmtN(p.width)} mm, because each layer holds a whole number of lines.`);
       }
     }
@@ -705,7 +887,7 @@ const BilayerGen = (() => {
       w.push(`The safe height (${fmtN(p.zSafe)} mm) is less than 2 mm above the top layer (${fmtN(top)} mm), so travel moves may drag through the print.`);
     }
     const ang = p.layers.map(l => l[1]);
-    if (ang.includes(0) && ang.includes(90) && ang.join() !== ang.slice().reverse().join()) {
+    if (!gyroid && ang.includes(0) && ang.includes(90) && ang.join() !== ang.slice().reverse().join()) {
       w.push(`The line directions are not mirror-symmetric through the thickness (${ang.join('/')}). If the strands swell differently along and across, that alone can curl a strip.`);
     }
     return w;
@@ -739,24 +921,54 @@ const BilayerGen = (() => {
       if (!e.length) need(Math.ceil(p.materials[p.ladderMaterial].leadIn / p.ladderLineLength) <= 2000, 'The lead-in is too long for this line length.');
       return { errors: e };
     }
-    need(p.length > 0, 'Length must be more than 0.');
-    need(p.width > 0, 'Width must be more than 0.');
+    const disc = isDisc(p), gyroid = p.pattern === 'gyroid';
+    need(['rect', 'disc'].includes(p.shape), 'Choose a shape.');
+    need(['lines', 'gyroid'].includes(p.pattern), 'Choose an infill pattern.');
+    if (disc) need(p.diameter > 0, 'Diameter must be more than 0.');
+    else {
+      need(p.length > 0, 'Length must be more than 0.');
+      need(p.width > 0, 'Width must be more than 0.');
+    }
     need(p.infill > 0 && p.infill <= 1, 'Infill must be more than 0 % and at most 100 %.');
     need(p.layers.length > 0, 'Add at least one layer.');
     need(p.layers.length <= 200, 'Use at most 200 layers.');
-    if (e.length) return { errors: e };
-    let points = 0;
-    for (const a of new Set(p.layers.map(l => l[1]))) {
-      const along = a === 0 ? p.length : p.width, across = a === 0 ? p.width : p.length;
-      const alongName = a === 0 ? 'Length' : 'Width', acrossName = a === 0 ? 'Width' : 'Length';
-      need(along > p.lineWidth, `${alongName} must be more than one line width (${fmtN(p.lineWidth)} mm) for the ${a}° layers.`);
-      const n = lineCount(p, across, false), min = p.stagger ? 3 : 2;
-      need(n >= min, `A ${fmtN(across)} mm ${acrossName.toLowerCase()} holds ${n} ${n === 1 ? 'line' : 'lines'} across in the ${a}° layers; it needs at least ${min}${p.stagger ? ' with the half-line shift on' : ''}.`);
-      points += Math.max(0, n) * 2 * p.layers.filter(l => l[1] === a).length;
+    for (const [k, name] of [['copiesX', 'Copies along X'], ['copiesY', 'Copies along Y']]) {
+      need(Number.isInteger(p[k]) && p[k] >= 1 && p[k] <= 20, `${name} must be a whole number from 1 to 20.`);
     }
-    need(points <= 400000, 'That is too many lines for this page. Use a wider line or a smaller strip.');
+    need(p.copiesX * p.copiesY <= 100, 'Print at most 100 copies at once.');
+    need(p.copyGap >= 0, 'The gap between copies can’t be negative.');
+    if (e.length) return { errors: e };
+    const copies = p.copiesX * p.copiesY;
+    let points = 0;
+    if (disc) {
+      // lines that reach across the disc, leaving out those shorter than one line width
+      const kept = staggered => {
+        const n = lineCount(p, p.diameter, staggered), S = spacing(p), r = discR(p), b0 = -(n - 1) * S / 2;
+        let k = 0;
+        for (let i = 0; i < n; i++) { const b = b0 + i * S; if (2 * Math.sqrt(Math.max(0, r * r - b * b)) >= p.lineWidth) k++; }
+        return k;
+      };
+      const n0 = kept(false), n1 = !gyroid && p.stagger ? kept(true) : n0, n = Math.min(n0, n1);
+      need(n >= 2, `A ${fmtN(p.diameter)} mm disc holds ${n} ${n === 1 ? 'line' : 'lines'} across${n1 < n0 ? ' with the half-line shift on' : ''}; it needs at least 2.`);
+      const perLayer = gyroid ? n0 * (Math.ceil(p.diameter / gyroidStep(p)) + 2) : n0 * 2;
+      points = perLayer * p.layers.length * copies;
+    } else {
+      const dirs = gyroid ? [0, 90] : [...new Set(p.layers.map(l => l[1]))];
+      for (const a of dirs) {
+        const along = a === 0 ? p.length : p.width, across = a === 0 ? p.width : p.length;
+        const alongName = a === 0 ? 'Length' : 'Width', acrossName = a === 0 ? 'Width' : 'Length';
+        const what = gyroid ? 'for gyroid infill' : `for the ${a}° layers`;
+        need(along > p.lineWidth, `${alongName} must be more than one line width (${fmtN(p.lineWidth)} mm) ${what}.`);
+        const n = lineCount(p, across, false), min = !gyroid && p.stagger ? 3 : 2;
+        need(n >= min, `A ${fmtN(across)} mm ${acrossName.toLowerCase()} holds ${n} ${n === 1 ? 'line' : 'lines'} across ${what}; it needs at least ${min}${!gyroid && p.stagger ? ' with the half-line shift on' : ''}.`);
+        const nl = gyroid ? p.layers.filter((l, i) => (gyroidAlongX(p, i) ? 0 : 90) === a).length : p.layers.filter(l => l[1] === a).length;
+        points += Math.max(0, n) * (gyroid ? Math.ceil(along / gyroidStep(p)) + 2 : 2) * nl * copies;
+      }
+    }
+    need(points <= 400000, `That is too many points for this page (about ${Math.round(points / 1000)} thousand). Use a wider line, fewer copies or a smaller sample.`);
     if (!e.length) {
-      need(used.every(m => Math.ceil(p.materials[m].leadIn / Math.max(1e-9, p.length - p.lineWidth)) <= 2000), 'A lead-in is too long for this strip length.');
+      const span = Math.max(1e-9, (disc ? p.diameter : p.length) - p.lineWidth);
+      need(used.every(m => Math.ceil(p.materials[m].leadIn / span) <= 2000), 'A lead-in is too long for this sample.');
     }
     return { errors: e };
   }
@@ -785,14 +997,19 @@ const BilayerGen = (() => {
     return {
       ok: true, bottom, top, nb, nt, hb, ht, h, kappa,
       radius: kappa !== 0 ? 1 / kappa : Infinity,
-      angleDeg: kappa * p.length * 180 / Math.PI,
+      angleDeg: kappa * (isDisc(p) ? p.diameter : p.length) * 180 / Math.PI,
       optRatio: eRatio ** -0.5,
       efficiency: mismatch !== 0 ? kappa / kmax : null,
     };
   }
 
   // Positions of the line centres of layer i, across the line direction (without the centre offset).
+  // For gyroid lines: where each line meets the edge of the footprint, as seen from the side.
   function linePositions(p, i) {
+    if (p.pattern === 'gyroid') {
+      const { curves, alongX } = gyroidCurves(p, i);
+      return curves.map(cv => (alongX ? cv[0][1] : cv[0][0]));
+    }
     const a = p.layers[i][1];
     const v = serpentine(p, a, p.stagger && i % 2 === 1)[0];
     const out = [];
@@ -801,14 +1018,14 @@ const BilayerGen = (() => {
   }
 
   function generate(p) {
-    const steps = p.mode === 'speed_ladder' ? buildLadder(p) : buildSample(p);
+    const { steps, offsets } = p.mode === 'speed_ladder' ? buildLadder(p) : buildSample(p);
     const w = write(p, steps);
-    const stats = summarize(p, steps, w.segs);
+    const stats = summarize(p, steps, w.segs, offsets);
     const warnings = p.mode === 'speed_ladder' ? [] : sampleWarnings(p, stats);
-    return { mode: p.mode, params: p, gcode: w.text, lines: w.lines, segs: w.segs, stats, warnings };
+    return { mode: p.mode, params: p, gcode: w.text, lines: w.lines, segs: w.segs, stats, warnings, offsets };
   }
 
-  return { generate, validate, bend, timoshenko, linePositions, runsOf, decStr };
+  return { generate, validate, bend, timoshenko, linePositions, layerDir, runsOf, decStr, spacing, isDisc };
 })();
 // </generator>
 </script>
@@ -825,7 +1042,8 @@ const BilayerGen = (() => {
 
   const DEFAULTS = {
     v: 1, mode: 'sample', name: '',
-    length: 30, width: 5,
+    shape: 'rect', length: 30, width: 5, diameter: 20, pattern: 'lines',
+    copiesX: 1, copiesY: 1, copyGap: 3,
     lineWidth: 0.5, layerHeight: 0.2, firstLayerZ: 0.2, infill: 1, stagger: true,
     layers: [['A', 0], ['A', 90], ['B', 90], ['B', 0]],
     materials: { A: { tool: 0, speed: 6, leadIn: 40 }, B: { tool: 1, speed: 6, leadIn: 40 }, C: { tool: 2, speed: 6, leadIn: 40 } },
@@ -897,6 +1115,8 @@ const BilayerGen = (() => {
       }
     }
     if (!['sample', 'speed_ladder'].includes(s.mode)) s.mode = 'sample';
+    if (!['rect', 'disc'].includes(s.shape)) s.shape = 'rect';
+    if (!['lines', 'gyroid'].includes(s.pattern)) s.pattern = 'lines';
     if (!MATS.includes(s.ladderMaterial)) s.ladderMaterial = 'A';
     s.v = 1;
     return s;
@@ -939,16 +1159,22 @@ const BilayerGen = (() => {
 
   // ------------------------------------------------------------ parameter column
   const SECTIONS = [
-    { title: 'Strip', show: 'sample', fields: [
-      { key: 'length', label: 'Length', unit: 'mm', step: 0.5, min: 1, hint: 'Along X. The strip curls along its length.' },
-      { key: 'width', label: 'Width', unit: 'mm', step: 0.5, min: 1 },
+    { title: 'Sample', show: 'sample', fields: [
+      { key: 'shape', label: 'Shape', kind: 'choice', options: [['rect', 'Rectangle'], ['disc', 'Cylinder (disc)']] },
+      { key: 'length', label: 'Length', unit: 'mm', step: 0.5, min: 1, shape: 'rect', hint: 'Along X. The strip curls along its length.' },
+      { key: 'width', label: 'Width', unit: 'mm', step: 0.5, min: 1, shape: 'rect' },
+      { key: 'diameter', label: 'Diameter', unit: 'mm', step: 0.5, min: 1, shape: 'disc', hint: 'A round disc; its height is the layer stack. On the way to the next layer the nozzle follows the rim.' },
+      { key: 'copiesX', label: 'Copies along X', unit: '×', step: 1, min: 1, max: 20, err: 'the number of copies along X' },
+      { key: 'copiesY', label: 'Copies along Y', unit: '×', step: 1, min: 1, max: 20, err: 'the number of copies along Y' },
+      { key: 'copyGap', label: 'Gap between copies', unit: 'mm', step: 0.5, min: 0, hint: 'Clear space between neighbouring copies, measured from their lead-ins and tails. Each material is printed in every copy before the printhead switches.' },
     ] },
     { title: 'Lines', fields: [
       { key: 'lineWidth', label: 'Line width', unit: 'mm', step: 0.01, min: 0.05, hint: 'The width a printed line really has. The speed ladder measures it.' },
       { key: 'layerHeight', label: 'Layer height', unit: 'mm', step: 0.01, min: 0.01 },
       { key: 'firstLayerZ', label: 'First layer nozzle height', unit: 'mm', step: 0.01, min: 0 },
+      { key: 'pattern', label: 'Infill pattern', kind: 'choice', show: 'sample', options: [['lines', 'Lines'], ['gyroid', 'Gyroid']], dynHint: 'patternHint' },
       { key: 'infill', label: 'Infill', unit: '%', kind: 'pct', step: 1, min: 1, max: 100, show: 'sample', hint: 'At 100 % neighbouring lines touch. Lower values leave gaps between them.' },
-      { key: 'stagger', label: 'Shift every other layer by half a line', kind: 'bool', show: 'sample' },
+      { key: 'stagger', label: 'Shift every other layer by half a line', kind: 'bool', show: 'sample', pattern: 'lines' },
     ] },
     { title: 'Layer stack', show: 'sample', custom: 'stack' },
     { title: 'Speed ladder', show: 'speed_ladder', fields: [
@@ -965,14 +1191,14 @@ const BilayerGen = (() => {
       { key: 'wipe', label: 'Move after the valve closes', unit: 'mm', step: 0.5, min: 0 },
     ] },
     { title: 'Printer', fields: [
-      { key: 'centerX', label: 'Strip centre X', unit: 'mm', step: 0.5 },
-      { key: 'centerY', label: 'Strip centre Y', unit: 'mm', step: 0.5 },
+      { key: 'centerX', label: 'Sample centre X', unit: 'mm', step: 0.5 },
+      { key: 'centerY', label: 'Sample centre Y', unit: 'mm', step: 0.5 },
       { key: 'travelSpeed', label: 'Travel speed', unit: 'mm/s', step: 1, min: 1 },
       { key: 'zSafe', label: 'Safe height for travel', unit: 'mm', step: 0.5, min: 0 },
       { key: 'startGcode', label: 'Start G-code', kind: 'code' },
       { key: 'endGcode', label: 'End G-code', kind: 'code' },
       { key: 'comments', label: 'Keep ; comments in the file', kind: 'bool' },
-    ], intro: 'X0 Y0 is the point you calibrate on the BIO X; Z0 is the nozzle touching the surface.' },
+    ], intro: 'X0 Y0 is the point you calibrate on the BIO X; Z0 is the nozzle touching the surface. With copies, the centre is the middle of the whole group.' },
     { title: 'File and settings', custom: 'file' },
   ];
 
@@ -983,7 +1209,11 @@ const BilayerGen = (() => {
     const d = document.createElement('div');
     d.className = 'field' + (kind === 'bool' ? ' check' : kind === 'code' ? ' code' : kind === 'list' ? ' wide' : '');
     if (f.show) d.dataset.show = f.show;
-    if (kind === 'bool') {
+    if (f.shape) d.dataset.shape = f.shape;
+    if (f.pattern) d.dataset.pattern = f.pattern;
+    if (kind === 'choice') {
+      d.innerHTML = `<label for="${id}">${esc(f.label)}</label><div class="inp"><select id="${id}" data-key="${f.key}" data-kind="text">${f.options.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></div>`;
+    } else if (kind === 'bool') {
       d.innerHTML = `<label><input type="checkbox" id="${id}" data-key="${f.key}" data-kind="bool"> ${esc(f.label)}</label>`;
     } else if (kind === 'code') {
       d.innerHTML = `<label for="${id}">${esc(f.label)}</label><textarea id="${id}" rows="3" spellcheck="false" data-key="${f.key}" data-kind="text"></textarea>`;
@@ -995,6 +1225,7 @@ const BilayerGen = (() => {
       d.innerHTML = `<label for="${id}">${esc(f.label)}</label><div class="inp"><input id="${id}" type="number" inputmode="decimal" step="${f.step || 'any'}"${f.min !== undefined ? ` min="${f.min}"` : ''}${f.max !== undefined ? ` max="${f.max}"` : ''} data-key="${f.key}" data-kind="${kind}" data-err="${esc(err)}"><span class="u">${f.unit || ''}</span></div>`;
     }
     if (f.hint) d.insertAdjacentHTML('beforeend', `<p class="hint">${esc(f.hint)}</p>`);
+    if (f.dynHint) d.insertAdjacentHTML('beforeend', `<p class="hint" id="${f.dynHint}"></p>`);
     return d;
   }
 
@@ -1002,7 +1233,8 @@ const BilayerGen = (() => {
     stack() {
       const d = document.createElement('div');
       d.innerHTML = `
-        <p class="hint">Top of the list is the top of the strip. Consecutive layers of one material print as one extrusion.</p>
+        <p class="hint">Top of the list is the top of the sample. Consecutive layers of one material print as one extrusion.</p>
+        <p class="hint" data-pattern="gyroid">With gyroid infill each layer’s direction comes from the gyroid at its height, so the 0°/90° buttons are not used.</p>
         <div class="stack-end">Top</div>
         <ol class="stack" id="stack" aria-label="Layers, top first"></ol>
         <div class="stack-end">Bed</div>
@@ -1124,6 +1356,7 @@ const BilayerGen = (() => {
     setPath(state, key, v);
     if (key === 'ladderSpeeds') state.ladderWidths = [];
     if (key === 'layerHeight' || key === 'firstLayerZ') renderStackZ();
+    if (key === 'shape' || key === 'pattern') { applyMode(); renderStack(); }
     schedule();
   }
 
@@ -1132,13 +1365,14 @@ const BilayerGen = (() => {
     const ol = $('#stack');
     const L = state.layers, n = L.length;
     ol.innerHTML = '';
+    ol.classList.toggle('gyroid', state.pattern === 'gyroid');
     for (let i = n - 1; i >= 0; i--) {
       const [m, a] = L[i];
       const li = document.createElement('li');
       li.style.setProperty('--m', MV[m]);
       li.innerHTML = `<span class="num" title="Layer ${i + 1}">${i + 1}</span>
         <span class="seg tiny mats" role="group" aria-label="Material of layer ${i + 1}">${MATS.map(x => `<button type="button" style="--mc:${MV[x]}" aria-pressed="${x === m}" data-act="mat" data-i="${i}" data-v="${x}">${x}</button>`).join('')}</span>
-        <span class="seg tiny" role="group" aria-label="Line direction of layer ${i + 1}"><button type="button" aria-pressed="${a === 0}" data-act="dir" data-i="${i}" data-v="0" title="Lines along the strip">0°</button><button type="button" aria-pressed="${a === 90}" data-act="dir" data-i="${i}" data-v="90" title="Lines across the strip">90°</button></span>
+        <span class="seg tiny dirs" role="group" aria-label="Line direction of layer ${i + 1}"><button type="button" aria-pressed="${a === 0}" data-act="dir" data-i="${i}" data-v="0" title="Lines along the strip">0°</button><button type="button" aria-pressed="${a === 90}" data-act="dir" data-i="${i}" data-v="90" title="Lines across the strip">90°</button></span>
         <span class="acts">
           <button type="button" class="icon" data-act="up" data-i="${i}" aria-label="Move layer ${i + 1} up"${i === n - 1 ? ' disabled' : ''}>↑</button>
           <button type="button" class="icon" data-act="down" data-i="${i}" aria-label="Move layer ${i + 1} down"${i === 0 ? ' disabled' : ''}>↓</button>
@@ -1185,7 +1419,10 @@ const BilayerGen = (() => {
   function autoName(p) {
     if (p.mode === 'speed_ladder') return `speed_ladder_${p.ladderMaterial}_${p.ladderSpeeds.map(v => fmt(v)).join('-')}mms`;
     const runs = G.runsOf(p.layers).map(r => r.mat + r.layers.length).join('');
-    return `bilayer_${fmt(p.length)}x${fmt(p.width)}_${runs}_${p.layers.map(l => l[1]).join('-')}${p.infill < 1 ? '_infill' + Math.round(p.infill * 100) : ''}`;
+    const size = p.shape === 'disc' ? `D${fmt(p.diameter)}` : `${fmt(p.length)}x${fmt(p.width)}`;
+    const dirs = p.pattern === 'gyroid' ? 'gyroid' : p.layers.map(l => l[1]).join('-');
+    const copies = p.copiesX * p.copiesY > 1 ? `_${p.copiesX}x${p.copiesY}copies` : '';
+    return `bilayer_${size}_${runs}_${dirs}${p.infill < 1 ? '_infill' + Math.round(p.infill * 100) : ''}${copies}`;
   }
   function baseName() {
     const p = result ? result.params : params();
@@ -1264,7 +1501,10 @@ const BilayerGen = (() => {
 
   function applyMode() {
     for (const b of $$('.mode button')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
-    for (const el of $$('[data-show]')) el.hidden = el.dataset.show !== state.mode;
+    for (const el of $$('[data-show],[data-shape],[data-pattern]')) {
+      const d = el.dataset;
+      el.hidden = (d.show && d.show !== state.mode) || (d.shape && d.shape !== state.shape) || (d.pattern && d.pattern !== state.pattern) || false;
+    }
     document.body.classList.toggle('ladder', state.mode === 'speed_ladder');
   }
 
@@ -1272,7 +1512,8 @@ const BilayerGen = (() => {
   function params() {
     const s = state;
     return {
-      mode: s.mode, length: s.length, width: s.width,
+      mode: s.mode, shape: s.shape, length: s.length, width: s.width, diameter: s.diameter, pattern: s.pattern,
+      copiesX: s.copiesX, copiesY: s.copiesY, copyGap: s.copyGap,
       lineWidth: s.lineWidth, layerHeight: s.layerHeight, firstLayerZ: s.firstLayerZ, infill: s.infill, stagger: s.stagger,
       layers: s.layers.map(l => [l[0], l[1]]), materials: clone(s.materials),
       leadInOffset: s.leadInOffset, leadInPitch: s.leadInPitch, leadOut: s.leadOut, wipe: s.wipe,
@@ -1304,6 +1545,10 @@ const BilayerGen = (() => {
     $('#download').disabled = !!errs.length;
     $('#dlG').disabled = !!errs.length;
     updateMaterialRows();
+    const S = p.lineWidth / p.infill;
+    $('#patternHint').textContent = p.pattern === 'gyroid' && isFinite(S) && S > 0
+      ? `Gyroid period ${fmt(2 * S)} mm: lines ${fmt(S)} mm apart on average at this infill. It is meant for open infill, around 30–70 %.`
+      : 'Straight lines in the direction set for each layer.';
     if (res) {
       result = res;
       $('#f-name').placeholder = autoName(p);
@@ -1336,7 +1581,8 @@ const BilayerGen = (() => {
     const sel = $('#layerSel'), p = result.params;
     if (p.mode !== 'sample') return;
     const cur = sel.value || 'all';
-    sel.innerHTML = '<option value="all">All layers</option>' + p.layers.map((l, i) => `<option value="${i}">Layer ${i + 1}: ${l[0]}, ${l[1]}°</option>`).join('');
+    const dir = i => (p.pattern === 'gyroid' ? `gyroid, mostly ${G.layerDir(p, i)}°` : `${p.layers[i][1]}°`);
+    sel.innerHTML = '<option value="all">All layers</option>' + p.layers.map((l, i) => `<option value="${i}">Layer ${i + 1}: ${l[0]}, ${dir(i)}</option>`).join('');
     sel.value = cur === 'all' || +cur < p.layers.length ? cur : 'all';
     Preview.setOpt({ layer: sel.value });
   }
@@ -1350,27 +1596,39 @@ const BilayerGen = (() => {
     const W = p.lineWidth, LH = p.layerHeight;
     const mats = [...new Set(p.layers.map(l => l[0]))];
     const switches = st.tools.length - 1;
+    const nC = r.offsets.length, many = nC > 1;
+    const noun = p.shape === 'disc' ? 'disc' : 'strip';
     let strip = 0;
-    for (const m of mats) strip += st.per[m].inPart * W * LH;
+    for (const m of mats) strip += st.per[m].inPart * W * LH / nC;
     const fx = st.footprint.x1 - st.footprint.x0, fy = st.footprint.y1 - st.footprint.y0;
     const rows = mats.map(m => {
       const q = W * LH * p.materials[m].speed, s = st.per[m];
       return `<tr><td><span class="chip" style="--m:${MV[m]}"><i></i>${m}</span></td>
         <td>${p.materials[m].tool + 1} <span class="dim">T${p.materials[m].tool}</span></td>
         <td>${fmt(q, 2)} µL/s <span class="dim">${fmt(q * 60, 0)} µL/min</span></td>
-        <td>${fmt(s.inPart * W * LH, 1)} µL</td>
+        <td>${fmt(s.inPart * W * LH / nC, 1)} µL</td>
         <td>${fmt(s.len * W * LH, 1)} µL</td>
         <td>${dur(s.time)}</td></tr>`;
     }).join('');
+    let spacing = '';
+    if (many && nC >= 2) {
+      const xs = [...new Set(r.offsets.map(o => o[0]))].sort((a, b) => a - b), ys = [...new Set(r.offsets.map(o => o[1]))].sort((a, b) => a - b);
+      const parts = [];
+      if (xs.length > 1) parts.push(`${fmt(xs[1] - xs[0], 1)} mm apart in X`);
+      if (ys.length > 1) parts.push(`${fmt(ys[1] - ys[0], 1)} mm apart in Y`);
+      spacing = `, centres ${parts.join(' and ')}`;
+    }
+    const size = p.shape === 'disc' ? `${fmt((fx + fy) / 2, 1)} mm across` : `${fmt(fx, 1)} × ${fmt(fy, 1)} mm`;
     el.innerHTML = `<div class="bench-grid"><dl class="kv">
-        <dt>Valve starts</dt><dd>${st.starts}${st.startsOutside === st.starts ? (st.starts === 1 ? ', on the lead-in outside the strip' : ', all on lead-ins outside the strip') : ''}</dd>
+        ${many ? `<dt>Copies</dt><dd>${nC} (${p.copiesX} × ${p.copiesY})${spacing}; numbered in print order in the preview</dd>` : ''}
+        <dt>Valve starts</dt><dd>${st.starts}${st.startsOutside === st.starts ? (st.starts === 1 ? `, on the lead-in outside the ${noun}` : `, all on lead-ins outside the ${noun}${many ? 's' : ''}`) : ''}</dd>
         <dt>Printhead switches</dt><dd>${switches}${switches ? ` (${st.tools.join(' then ')})` : ''}</dd>
         <dt>Moves take</dt><dd>about ${dur(st.totalTime)}${switches ? ', plus the time to switch printheads' : ''}</dd>
-        <dt>Footprint</dt><dd>${fmt(fx, 1)} × ${fmt(fy, 1)} mm, ${fmt(p.layers.length * LH, 2)} mm high in ${p.layers.length} layers</dd>
-        <dt>Strip after trimming</dt><dd>${fmt(strip, 0)} µL, so about ${fmt(strip * state.density, 0)} mg</dd>
+        <dt>${many ? 'Each footprint' : 'Footprint'}</dt><dd>${size}, ${fmt(p.layers.length * LH, 2)} mm high in ${p.layers.length} layers</dd>
+        <dt>${many ? `Each ${noun}` : `The ${noun}`} after trimming</dt><dd>${fmt(strip, strip < 10 ? 1 : 0)} µL, so about ${fmt(strip * state.density, strip < 10 ? 1 : 0)} mg</dd>
       </dl>
       <div class="tablewrap"><table class="mt">
-        <thead><tr><th scope="col">Material</th><th scope="col">Printhead</th><th scope="col">Flow needed at ${fmt(W)} × ${fmt(LH)} mm</th><th scope="col">In the strip</th><th scope="col">With lead-in and tail</th><th scope="col">Time</th></tr></thead>
+        <thead><tr><th scope="col">Material</th><th scope="col">Printhead</th><th scope="col">Flow needed at ${fmt(W)} × ${fmt(LH)} mm</th><th scope="col">In ${many ? `each ${noun}` : `the ${noun}`}</th><th scope="col">${many ? 'All copies, with' : 'With'} lead-in and tail</th><th scope="col">Time</th></tr></thead>
         <tbody>${rows}</tbody></table></div></div>`;
   }
 
@@ -1416,7 +1674,8 @@ const BilayerGen = (() => {
     if (!b.ok) { svg.innerHTML = ''; svg.setAttribute('hidden', ''); txt.textContent = b.reason; return; }
     svg.removeAttribute('hidden');
     if (b.kappa === 0) { svg.innerHTML = ''; svg.setAttribute('hidden', ''); txt.textContent = 'With no difference in swelling the strip stays flat.'; return; }
-    const L = p.length, h = b.h, k = Math.abs(b.kappa), c = b.kappa > 0 ? 1 : -1;
+    const disc = p.shape === 'disc', noun = disc ? 'disc' : 'strip';
+    const L = disc ? p.diameter : p.length, h = b.h, k = Math.abs(b.kappa), c = b.kappa > 0 ? 1 : -1;
     const R = 1 / k, theta = k * L;
     const th = Math.min(theta, 2 * Math.PI - 0.3);
     const flat = theta < 1e-3;
@@ -1452,21 +1711,28 @@ const BilayerGen = (() => {
       + poly(band(zb, h / 2, ex), `fill:${MV[b.top]}`);
     const deg = Math.abs(b.angleDeg), turns = deg / 360;
     const outside = b.kappa > 0 ? b.bottom : b.top;
-    let t = `Curl radius about <strong>${fmt(Math.abs(b.radius), 1)} mm</strong>. The ${fmt(L)} mm strip bends through ${fmt(deg, 0)}°${turns >= 0.95 ? `, about ${fmt(turns, 1)} turns` : ''}, with ${outside} on the outside. The dashed outline is the strip as printed.`;
+    let t = `Curl radius about <strong>${fmt(Math.abs(b.radius), 1)} mm</strong>. The ${fmt(L)} mm ${noun} bends through ${fmt(deg, 0)}°${turns >= 0.95 ? `, about ${fmt(turns, 1)} turns` : ''}, with ${outside} on the outside. The dashed outline is the ${noun} as printed${disc ? ', seen edge-on' : ''}.`;
     if (ex > 1.05) t += ` Thickness is drawn ${fmt(ex, 0)}× for visibility.`;
+    if (disc) t += ' A disc that swells the same way in every direction first domes; once it curls strongly it usually rolls up about one axis, as drawn.';
     t += `<br><span class="fine">Bottom ${b.bottom}: ${b.nb} ${b.nb === 1 ? 'layer' : 'layers'}, ${fmt(b.hb, 2)} mm. Top ${b.top}: ${b.nt} ${b.nt === 1 ? 'layer' : 'layers'}, ${fmt(b.ht, 2)} mm. For this modulus ratio the strongest curl comes at bottom:top = ${fmt(b.optRatio, 2)}; this stack reaches ${fmt(b.efficiency * 100, 0)} % of that.</span>`;
     txt.innerHTML = t;
   }
 
   // "Cross-section"
   function renderCross() {
-    const p = result.params, n = p.layers.length, lh = p.layerHeight;
-    const sideWin = Math.min(p.length, 6), endWin = Math.min(p.width, 8);
+    const p = result.params, n = p.layers.length, lh = p.layerHeight, disc = p.shape === 'disc';
+    const sideWin = Math.min(disc ? p.diameter : p.length, 6), endWin = Math.min(disc ? p.diameter : p.width, 8);
     const sc = Math.min(300 / Math.max(sideWin, endWin), 110 / (n * lh));
     drawXs($('#xsSide'), 'side', sideWin, sc);
     drawXs($('#xsEnd'), 'end', endWin, sc);
-    $('#xsSideCap').textContent = `From the long side, middle ${fmt(sideWin)} mm of the length. Round ends are lines running across.`;
-    $('#xsEndCap').textContent = `From the end, ${endWin < p.width ? `middle ${fmt(endWin)} mm of the` : 'the full'} width. Round ends are lines running along. Both to scale.`;
+    const g = p.pattern === 'gyroid' ? ' Gyroid lines are drawn where they reach the edge.' : '';
+    if (disc) {
+      $('#xsSideCap').textContent = `From the front (−Y), middle ${fmt(sideWin)} mm. Round ends are lines running along Y.`;
+      $('#xsEndCap').textContent = `From the left (−X), ${endWin < p.diameter ? `middle ${fmt(endWin)} mm` : 'the full diameter'}. Round ends are lines running along X. Both to scale.${g}`;
+    } else {
+      $('#xsSideCap').textContent = `From the long side, middle ${fmt(sideWin)} mm of the length. Round ends are lines running across.`;
+      $('#xsEndCap').textContent = `From the end, ${endWin < p.width ? `middle ${fmt(endWin)} mm of the` : 'the full'} width. Round ends are lines running along. Both to scale.${g}`;
+    }
   }
   function drawXs(svg, kind, win, sc) {
     const p = result.params, L = p.layers, n = L.length, lh = p.layerHeight, w = p.lineWidth;
@@ -1480,7 +1746,7 @@ const BilayerGen = (() => {
     const clip = 'xsclip-' + kind;
     let out = `<defs><clipPath id="${clip}"><rect x="${left}" y="0" width="${Wpx.toFixed(2)}" height="${vh.toFixed(2)}"/></clipPath></defs><g clip-path="url(#${clip})">`;
     for (let i = 0; i < n; i++) {
-      const [m, a] = L[i];
+      const m = L[i][0], a = G.layerDir(p, i);
       const y = top + (n - 1 - i) * lh * sc;
       if (a === beadAngle) {
         for (const c of G.linePositions(p, i)) {
@@ -1507,9 +1773,16 @@ const BilayerGen = (() => {
     const items = result.warnings.map(t => ({ t, warn: true }));
     if (result.mode === 'sample') {
       const b = G.bend(result.params, state.eRatio, state.mismatch);
+      const p = result.params, noun = p.shape === 'disc' ? 'disc' : 'strip', nC = result.offsets.length;
       if (b.ok && Math.abs(b.angleDeg) > 300) {
-        items.push({ warn: true, t: `The estimate curls the strip through ${fmt(Math.abs(b.angleDeg), 0)}°. Past about 300° the ends touch and the angle gets hard to measure; a shorter strip keeps it readable.` });
+        items.push({ warn: true, t: `The estimate curls the ${noun} through ${fmt(Math.abs(b.angleDeg), 0)}°. Past about 300° the ends touch and the angle gets hard to measure; a smaller ${noun} keeps it readable.` });
       }
+      if (nC > 1) {
+        const runs = G.runsOf(p.layers);
+        items.push({ t: `Each material goes into all ${nC} copies before the printhead switches, always in the same order, so every copy waits about the same time between ${runs.length > 1 ? `${runs[0].mat} and ${runs[1].mat}` : 'its layers'}. The numbers in the preview are that order; label the samples to match.` });
+      }
+      if (p.shape === 'disc') items.push({ t: 'On the disc, the move from one layer to the next runs along the rim with the valve open, so the rim gets a little extra gel there.' });
+      if (p.pattern === 'gyroid') items.push({ t: 'Gyroid lines run along X in some layers and along Y in others, turning gradually through the height; pick a layer under “Show” to see each one.' });
       items.push({ t: 'Trim the lead-ins and tails after crosslinking. They carry the start and stop of each extrusion.' });
     }
     items.push({ t: 'Dry-run once without a cartridge: check that X0 Y0 is where you expect and that the head clears the print at the safe height.' });
@@ -1582,7 +1855,7 @@ const BilayerGen = (() => {
       groups = [];
       let g = null;
       r.segs.forEach((sg, i) => {
-        const key = sg.on ? `${sg.mat}|${sg.role}|${sg.layer}|${sg.run}` : 'travel';
+        const key = sg.on ? `${sg.mat}|${sg.role}|${sg.layer}|${sg.run}|${sg.copy}` : 'travel';
         if (!g || g.key !== key) { g = { key, i0: i, i1: i, on: sg.on, mat: sg.mat, role: sg.role, layer: sg.layer }; groups.push(g); }
         g.i1 = i;
       });
@@ -1598,7 +1871,7 @@ const BilayerGen = (() => {
       if (key !== boundsKey) { boundsKey = key; userView = false; fit(); }
       if (playT !== null && playT > total) playT = null;
       cv.setAttribute('aria-label', r.mode === 'sample'
-        ? `Toolpath seen from above: ${r.params.layers.length} layers, ${r.stats.starts} valve starts, all outside the strip.`
+        ? `Toolpath seen from above: ${r.offsets.length > 1 ? `${r.offsets.length} copies, ` : ''}${r.params.layers.length} layers, ${r.stats.starts} valve starts, all outside the sample.`
         : `Toolpath seen from above: speed ladder with ${r.params.ladderSpeeds.length} lines.`);
       draw();
       syncPlay();
@@ -1661,7 +1934,11 @@ const BilayerGen = (() => {
       const p = res.params;
       if (res.mode === 'sample') {
         ctx.setLineDash([4, 4]); ctx.strokeStyle = col.ink3; ctx.lineWidth = 1;
-        ctx.strokeRect(X(p.center[0] - p.length / 2), Y(p.center[1] + p.width / 2), p.length * s, p.width * s);
+        for (const [ox, oy] of res.offsets) {
+          const cx = p.center[0] + ox, cy = p.center[1] + oy;
+          if (p.shape === 'disc') { ctx.beginPath(); ctx.arc(X(cx), Y(cy), p.diameter / 2 * s, 0, 2 * Math.PI); ctx.stroke(); }
+          else ctx.strokeRect(X(cx - p.length / 2), Y(cy + p.width / 2), p.length * s, p.width * s);
+        }
         ctx.setLineDash([]);
       }
 
@@ -1718,6 +1995,13 @@ const BilayerGen = (() => {
       if (res.stats.rungs) {
         ctx.font = `12px ${font}`; ctx.fillStyle = col.ink2;
         for (const r of res.stats.rungs) label(`${fmt(r.v)} mm/s`, X(r.x) - 8, Y(r.y), 'right', 'middle');
+      }
+      if (res.mode === 'sample' && res.offsets.length > 1) {
+        // copy numbers in print order, at the top left corner of each footprint
+        ctx.font = `600 13px ${font}`; ctx.fillStyle = col.ink;
+        const disc = p.shape === 'disc';
+        const hx = disc ? p.diameter / 2 * Math.SQRT1_2 : p.length / 2, hy = disc ? p.diameter / 2 * Math.SQRT1_2 : p.width / 2;
+        res.offsets.forEach(([ox, oy], c) => label(String(c + 1), X(p.center[0] + ox - hx) - 5, Y(p.center[1] + oy + hy) - 3, 'right', 'bottom'));
       }
     }
 
