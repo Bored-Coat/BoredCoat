@@ -116,5 +116,6 @@ let visible=true;size();draw();new ResizeObserver(()=>{size();draw();}).observe(
 if(!reduce){requestAnimationFrame(loop);if('IntersectionObserver' in window)new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!visible){visible=true;requestAnimationFrame(loop);}visible=v;}).observe(cv);}
 matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);})();
 </script>
+<script data-goatcounter="https://boredcoat.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
