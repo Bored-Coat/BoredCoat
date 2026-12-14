@@ -6,7 +6,8 @@ Osobní web Matěje Janků. Úvodní stránka domény [boredcoat.cz](https://bor
 
 - [Struktura](#struktura)
 - [Projekty](#projekty)
-  1. [4D generátor](#p-bilayer-gcode) · [otevřít](https://boredcoat.cz/bilayer-gcode/) · [složka](bilayer-gcode/)
+  1. [Fázové rovnováhy](#p-fazove-diagramy) · [otevřít](https://boredcoat.cz/fazove-diagramy/) · [složka](fazove-diagramy/)
+  2. [4D generátor](#p-bilayer-gcode) · [otevřít](https://boredcoat.cz/bilayer-gcode/) · [složka](bilayer-gcode/)
      - [Using it](#p-bilayer-gcode-using)
      - [Files](#p-bilayer-gcode-files)
      - [What the G-code assumes](#p-bilayer-gcode-assumes)
@@ -20,6 +21,7 @@ Osobní web Matěje Janků. Úvodní stránka domény [boredcoat.cz](https://bor
 | `index.html` | úvodní stránka (jeden soubor, bez závislostí) |
 | `CNAME` | vlastní doména pro GitHub Pages, **nemazat** |
 | `README.md` | tento popis |
+| [`fazove-diagramy/`](fazove-diagramy/) | [Fázové rovnováhy](#p-fazove-diagramy): interaktivní 3D fázové diagramy podle kurzu FCH VUT v Brně, zveřejněné se svolením garanta, běží na `boredcoat.cz/fazove-diagramy/` (**mimo licenci MIT**) |
 | [`bilayer-gcode/`](bilayer-gcode/) | [4D generátor](#p-bilayer-gcode): G-code pro dvouvrstvé hydrogelové vzorky, pásky i válce, s výplní z čar nebo gyroidu, i víc kopií najednou (CELLINK BIO X), běží na `boredcoat.cz/bilayer-gcode/` |
 
 Další projekty se přidávají jako podsložky, např. `boredcoat.cz/nazev-projektu/`. Každý nový projekt dostane řádek v tabulce, položku v obsahu a vlastní sekci pod [Projekty](#projekty).
@@ -28,9 +30,52 @@ Další projekty se přidávají jako podsložky, např. `boredcoat.cz/nazev-pro
 
 Popisy převzaté z README jednotlivých projektů, v pořadí jako na úvodní stránce.
 
+<a name="p-fazove-diagramy"></a>
+
+### 1. Fázové rovnováhy
+
+[Otevřít na webu](https://boredcoat.cz/fazove-diagramy/) · složka [`fazove-diagramy/`](fazove-diagramy/) · [licence](fazove-diagramy/LICENCE) · verze 1.0 (14. 12. 2026)
+
+Interaktivní výuková stránka o fázových diagramech podle kurzu **Fázové rovnováhy anorganických
+materiálů (MC_FRAM 26/27Z)** na Fakultě chemické VUT v Brně. Autoři kurzu: prof. Ing. Petr Ptáček, Ph.D.,
+doc. Ing. František Šoukal, Ph.D. (garant) a Ing. Tomáš Solný, Ph.D. Zveřejněno se svolením garanta.
+Interaktivní zpracování: Matěj Janků s pomocí nástroje Claude.
+
+**Témata**
+
+- binární eutektikum, binární sloučeniny a tuhé roztoky
+- složení v ternárním diagramu, ternární systémy (2D, izotermní řezy, 3D hranol), ternární sloučenina
+- krystalizace krok za krokem, čáry a body v diagramu, Dahlův trojúhelník
+- ternární tuhé roztoky, Van't Hoffovy diagramy
+- kvaternární systémy (tetraedr, rozložená síť)
+- reálný systém MgO–Al₂O₃–SiO₂
+- mód učení: průvodce pro začátečníky s úkoly a zkouškou nanečisto
+
+Každá sekce má vlastní adresu, např. `boredcoat.cz/fazove-diagramy/#ternarni-systemy`.
+
+**Soubory**
+
+| Soubor | Účel |
+|---|---|
+| `index.html` | celá stránka v jednom souboru (2D diagramy na canvasu, 3D přes three.js) |
+| `hero.jpg`, `hero.mp4` | pozadí úvodu (obrázek a video) |
+| `vendor/three-r128.min.js` | knihovna three.js r128, licence MIT |
+| `vendor/fonts.css`, `vendor/fonts/` | písma Inter a Space Grotesk, SIL Open Font License |
+| `LICENCE` | podmínky použití obsahu |
+
+Stránka nenačítá nic z cizích serverů a funguje i offline, včetně 3D (potřebuje WebGL). Vyžaduje
+aktuální prohlížeč: Chrome nebo Edge 123+, Firefox 120+, Safari 17.5+.
+
+**Licence:** obsah složky **nespadá pod licenci MIT** z kořene repozitáře. Vychází z výukových
+materiálů kurzu a nesmí se kopírovat, upravovat ani dále šířit bez písemného svolení garanta,
+viz [`fazove-diagramy/LICENCE`](fazove-diagramy/LICENCE). Výjimkou jsou knihovny ve `vendor/`,
+které mají vlastní licence.
+
+[↑ zpět na obsah](#obsah)
+
 <a name="p-bilayer-gcode"></a>
 
-### 1. 4D generátor
+### 2. 4D generátor
 
 [Otevřít na webu](https://boredcoat.cz/bilayer-gcode/) · složka [`bilayer-gcode/`](bilayer-gcode/) · [původní README](bilayer-gcode/README.md)
 
@@ -139,6 +184,7 @@ the `tests` folder.
 ## Licence
 - Kód webu a `bilayer-gcode/`: MIT, viz [LICENSE](LICENSE).
 - `fazove-diagramy/`: **mimo licenci MIT.** Obsah vychází z materiálů kurzu FCH VUT
-  a je použit se svolením garanta, viz [fazove-diagramy/LICENSE](fazove-diagramy/LICENSE).
+  a je použit se svolením garanta, viz [fazove-diagramy/LICENCE](fazove-diagramy/LICENCE).
+  Knihovny ve `fazove-diagramy/vendor/` mají vlastní licence (three.js: MIT, písma: SIL OFL).
 
 [↑ zpět na obsah](#obsah)
