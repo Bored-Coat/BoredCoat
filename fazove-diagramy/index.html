@@ -45,6 +45,7 @@ button{font:500 15px/1.1 Inter,system-ui,sans-serif;min-height:44px;padding:0 15
 .pre{border:1px dashed var(--line);border-radius:12px;padding:6px 12px;text-align:left}
 .pre.on{border-style:solid;border-color:var(--acc);color:var(--accInk)}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.help{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;margin:4px 0 12px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none;box-shadow:0 0 0 4px var(--accBg)}.help:hover{filter:brightness(1.08)}.help:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #info{margin:14px 0 0;max-width:70ch}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--soft)}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px}
@@ -703,6 +704,7 @@ html.lmOn{overflow:hidden}
 <div class="legend" id="ssLeg"></div>
 </div>
 <div>
+<a class="help" id="ssHelp" href="tuhnuti-tuheho-roztoku.html" target="_blank" rel="noopener">? Pomoc, nevím si rady</a>
 <div class="find" id="ssFind"></div>
 <div class="find tstate" id="ssState"></div>
 <ol class="steps" id="ssList"></ol>
@@ -2768,7 +2770,7 @@ const setT=T=>{Tcur=Math.max(D.Tlo,Math.min(D.Thi,T));$('ssT').value=Math.round(
 const setZ=b=>{const s=b[0]+b[1]+b[2];Z=[b[0]/s,b[1]/s,b[2]/s];try{P=M.path(Z);}catch(e){P={err:1};}if(P&&P.pts&&P.pts.length<2)P.err=1;active=-1;smk=ssMarks();buildItems();renderFind();renderList();hooks.path.forEach(f=>{try{f();}catch(e){console.error(e);}});if(P&&!P.err){const m=dahl?scMid():null;setT(m!=null?m:P.T0-(P.T0-P.Tend)*0.3);}else{renderState();draw2();}};
 const renderPre=()=>{const pb=$('ssPre');pb.innerHTML=sys.pre.map((p,i)=>'<button class="pre" data-i="'+i+'">'+esc(p[0])+'</button>').join('');pb.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{stopPlay();pb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));setZ(sys.pre[+b.dataset.i][1]);}));};
 const renderLegend=()=>{$('ssLeg').innerHTML=(M.sc?'<span><span class="sw" style="background:#F2B48F"></span>pole tuhých roztoků S</span><span><span class="sw" style="background:#AFA9EC"></span>pole C</span>':'<span><span class="sw" style="background:linear-gradient(90deg,#F6B48A,#BFD9F0)"></span>likvidus (teplejší → chladnější)</span><span>— izotermy likvidu</span><span>- - izotermy solidu</span>')+'<span><span class="sw dot"></span>dráha taveniny l</span><span>dráha tuhého roztoku s (čárkovaně)</span>';};
-const pickSys=id=>{stopPlay();sys=SSYS.find(s=>s.id===id);D=build(sys);M=D.M;P=null;st=null;items=[];raster=null;$('ssDahl').style.display=M.sc?'':'none';
+const pickSys=id=>{stopPlay();sys=SSYS.find(s=>s.id===id);D=build(sys);M=D.M;P=null;st=null;items=[];raster=null;$('ssDahl').style.display=M.sc?'':'none';$('ssHelp').style.display=M.sc?'none':'';
 document.querySelectorAll('#ssPick button').forEach(b=>{b.classList.toggle('on',b.dataset.id===id);b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false');});
 $('ssTitle').textContent=sys.title;$('ssDesc').textContent=sys.desc;renderPre();renderLegend();hooks.sys.forEach(f=>{try{f();}catch(e){console.error(e);}});const fb=$('ssPre').querySelector('button');if(fb)fb.classList.add('on');setZ(sys.pre[0][1]);};
 $('ssPick').innerHTML=SSYS.map(s=>'<button class="pre" data-id="'+s.id+'" aria-pressed="false">'+esc(s.name)+'</button>').join('');
@@ -5167,7 +5169,7 @@ const note=h=>'<p class="small lmPgNote">'+h+'</p>';
 /* ---------- 9. Ternární tuhé roztoky ---------- */
 insAfter('abc',[
 {id:'tss-iso',ch:8,t:'Neomezená mísitelnost v tuhé fázi',mount(A){
- A.set(head(A)+'<p>Dosud se z taveniny vylučovaly čisté látky. Když jsou složky mísitelné i v tuhé fázi, vylučuje se <b>tuhý roztok s</b>, jehož složení se s teplotou mění. Nejjednodušší případ: všechny tři binární systémy jsou „čočky“ jako v kapitole 3. V ternáru pak <b>nejsou hraniční křivky ani eutektikum</b>, jsou jen dvě plochy: <b>likvidus</b> a <b>solidus</b>.</p>'+
+ A.set(head(A)+'<p>Dosud se z taveniny vylučovaly čisté látky. Když jsou složky mísitelné i v tuhé fázi, vylučuje se <b>tuhý roztok s</b>, jehož složení se s teplotou mění. Nejjednodušší případ: všechny tři binární systémy jsou „čočky“ jako v kapitole 3. V ternáru pak <b>nejsou hraniční křivky ani eutektikum</b>, jsou jen dvě plochy: <b>likvidus</b> a <b>solidus</b>.</p>'+'<p><a class="help" href="tuhnuti-tuheho-roztoku.html" target="_blank" rel="noopener">? Pomoc, nevím si rady</a></p>'+
  '<p>Mezi nimi je tavenina l v rovnováze s tuhým roztokem s. Jejich spojnice je <b>konoda</b> a vždy prochází bodem soustavy X (pákové pravidlo). Konody ale nemíří do vrcholů, a proto <b>dráha taveniny není přímka</b>, ale křivka.</p>'+
  pgBox()+note('Graf vlevo je přímo ze stránky: klepnutím zvolíte taveninu X, posuvníkem teplotu, tlačítkem přehrajete ochlazování. Přepínačem nahoře zobrazíte izotermní řez s konodami.')+
  key('<ul><li>Krystalizace začne, když teplota klesne na likvidus nad bodem X. První tuhý roztok leží na druhém konci konody.</li><li>Při chladnutí se tavenina l i tuhý roztok s posouvají, X zůstává na konodě mezi nimi.</li><li>Krystalizace skončí, když solidus dosáhne bodu X. <b>Poslední tuhý roztok má složení X</b>, poslední kapka taveniny leží na opačném konci konody.</li><li>Fáze l + s: f = 3 − 2 + 1 = 2.</li></ul>')+
@@ -5179,7 +5181,7 @@ insAfter('abc',[
 
 {id:'tss-3d',ch:8,t:'Likvidus a solidus v hranolu',mount(A){
  A.set(head(A)+'<p>V 3D hranolu jsou dvě plochy nad sebou. Barevná je <b>likvidus</b> (nad ní je jen tavenina), modrá průsvitná <b>solidus</b> (pod ní je jen tuhý roztok). Na každé stěně hranolu vidíte binární „čočku“.</p>'+
- '<p>Rovina zvolené teploty protne obě plochy. Mezi průsečnicemi je oblast <b>l + s</b>, kterou vyplňují konody. Růžová čára je dráha taveniny, čárkovaná dráha tuhého roztoku. Hranolem otočíte tažením.</p>'+
+ '<p>Rovina zvolené teploty protne obě plochy. Mezi průsečnicemi je oblast <b>l + s</b>, kterou vyplňují konody. Růžová čára je dráha taveniny, čárkovaná dráha tuhého roztoku. Hranolem otočíte tažením.</p>'+'<p><a class="help" href="tuhnuti-tuheho-roztoku.html" target="_blank" rel="noopener">? Pomoc, nevím si rady</a></p>'+
  pgBox()+key('<p>Mezi plochou likvidu a solidu jsou dvě fáze. Teplotu i složení jedné z nich lze v určitých mezích měnit, aniž by fáze zmizely.</p>')+
  task('<p>Kolik stupňů volnosti má soustava mezi plochou likvidu a solidu (při stálém tlaku)?</p>','<div data-r="mc"></div>'));
  if(!document.querySelector('#ssPick button.on'))press('#ssPick [data-id="iso"]');
