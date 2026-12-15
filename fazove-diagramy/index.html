@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>Fázové diagramy krok za krokem | BoredCoat.cz</title>
-<meta name="description" content="Interaktivní výuková stránka o fázových diagramech: binární eutektikum, ternární a kvaternární systémy, krystalizace krok za krokem, reálná soustava MgO–Al₂O₃–SiO₂ a teorie ke zkoušce (Clapeyronova rovnice, Richardsonův diagram, transportní reakce).">
+<meta name="description" content="Interaktivní výuková stránka o fázových diagramech: binární eutektikum, ternární a kvaternární systémy, krystalizace krok za krokem, reálná soustava MgO–Al₂O₃–SiO₂ a teorie ke zkoušce (Clapeyronova rovnice, Ellinghamovy diagramy a redukce oxidů, transportní reakce).">
 <meta name="author" content="Matěj Janků">
-<meta name="version" content="1.1">
+<meta name="version" content="1.2">
 <link rel="canonical" href="https://boredcoat.cz/fazove-diagramy/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fázové diagramy krok za krokem">
@@ -53,6 +53,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
 .fig2{position:relative;aspect-ratio:1/0.93;max-height:640px;border-radius:16px;background:var(--card);overflow:hidden}
 .figM{aspect-ratio:1.22/1;max-height:720px}
+.figEL{aspect-ratio:1/0.9}@media(max-width:600px){.figEL{aspect-ratio:1/1.12}}
+@media(min-width:961px){.hubWide{grid-column:1/-1}}
 .fig2 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline:none}
 .find{background:var(--card);border-radius:16px;padding:16px 18px}
 .find p{margin:0 0 8px}.find p:last-child{margin:0}
@@ -349,9 +351,9 @@ html.lmOn{overflow:hidden}
 <div class="heroIn">
 <a class="heroHome" href="https://boredcoat.cz/">← BoredCoat.cz</a>
 <h1>Fázové diagramy krok za krokem</h1>
-<p class="heroBy">Vytvořil Matěj Janků s pomocí nástroje Claude · verze 1.1 (14. 12. 2026)</p>
+<p class="heroBy">Vytvořil Matěj Janků s pomocí nástroje Claude · verze 1.2 (16. 12. 2026)</p>
 <p class="heroSrc">Podle kurzu Fázové rovnováhy anorganických materiálů (MC_FRAM 26/27Z) na FCH VUT v Brně, jehož autory jsou prof. Ing. Petr Ptáček, Ph.D., doc. Ing. František Šoukal, Ph.D. a Ing. Tomáš Solný, Ph.D.</p>
-<p class="heroLede">Od binárního eutektika přes ternární a kvaternární systémy až po reálnou soustavu MgO–Al₂O₃–SiO₂. Všechny diagramy jsou interaktivní: klepejte do nich, táhněte, ochlazujte taveninu a sledujte, co se v každém bodě děje.</p>
+<p class="heroLede">Od binárního eutektika přes ternární a kvaternární systémy až po reálnou soustavu MgO–Al₂O₃–SiO₂ a Ellinghamovy diagramy. Všechny diagramy jsou interaktivní: klepejte do nich, táhněte, ochlazujte taveninu a sledujte, co se v každém bodě děje.</p>
 <div class="heroCta"><a class="btnA" href="#binarni-eutektikum">Začít od binárního eutektika →</a><a class="btnB" href="#rozcestnik">Vybrat téma ↓</a></div>
 <a class="btnL" href="#mod-uceni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.2"/><path d="M21.5 9.5v5"/></svg><span><b>Mód učení od začátku</b><small>Interaktivní průvodce pro úplné začátečníky: od binárního eutektika přes teorii až po příklady na zkoušku</small></span></a>
 <div class="heroSw" role="group" aria-label="Pozadí úvodu"><span>Pozadí:</span><button data-bg="3d" aria-pressed="true" class="on">3D model</button><button data-bg="video" aria-pressed="false">Video</button><button data-bg="off" aria-pressed="false">Bez pohybu</button></div>
@@ -390,10 +392,13 @@ html.lmOn{overflow:hidden}
 <a class="hubCard" href="#mgo-al2o3-sio2"><span class="hubTop"><span class="hubN">09</span><span class="hubG">Reálný systém</span></span>
 <svg class="hubIc" viewBox="0 0 120 80" aria-hidden="true"><path d="M20 72H100L60 8Z" class="ax"/><path d="M34 50L56 46L66 58L84 50M56 46L60 30M66 58L64 72" class="l1"/><circle cx="56" cy="46" r="3.5" class="pt"/><circle cx="66" cy="58" r="3.5" class="pt"/></svg>
 <h3>MgO–Al₂O₃–SiO₂</h3><p>Skutečný diagram ze slidů: invariantní body, fáze a cesta od zvoleného složení k finálnímu bodu.</p></a>
+<a class="hubCard hubWide" href="#ellinghamovy-diagramy"><span class="hubTop"><span class="hubN">10</span><span class="hubG">Teorie</span></span>
+<svg class="hubIc" viewBox="0 0 120 80" aria-hidden="true"><path d="M10 6V74H112" class="ax"/><path d="M14 58L110 20" class="l1"/><path d="M14 72L110 44" class="l1"/><path d="M14 22L110 60" class="l2"/><circle cx="59.5" cy="40" r="4" class="pt"/></svg>
+<h3>Ellinghamovy diagramy</h3><p>Stálost oxidů, tlak kyslíku a redukce vodíkem, CO, uhlíkem i kovem. S pravítkem na stupnice, jak se to dělá u zkoušky.</p></a>
 </div>
 </section>
 
-<div class="tocbar"><a class="tbBrand" href="#top" title="Na začátek stránky"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 29 27H3z" fill="var(--accBg)" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/><path d="M16 4v13M3 27l13-10 13 10" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" opacity=".75"/><circle cx="16" cy="17" r="2.6" fill="var(--acc)"/></svg><span>Fázové diagramy<span class="tbLong"> krok za krokem</span></span></a><nav class="toc" aria-label="Obsah"><a href="#rozcestnik">↑ Rozcestník</a><a href="#mod-uceni">Mód učení</a><a href="#binarni-eutektikum">Binární eutektikum</a><a href="#slouceniny-a-tuhe-roztoky">Sloučeniny a tuhé roztoky</a><a href="#ternarni-slozeni">Ternární složení</a><a href="#ternarni-systemy">Ternární systémy</a><a href="#ternarni-sloucenina">Ternární sloučenina v 3D</a><a href="#krystalizace-v-modelu">Krystalizace v modelu</a><a href="#cary-a-body">Čáry a body</a><a href="#tuhe-roztoky">Tuhé roztoky</a><a href="#sloucenina-ab-tuhy-roztok">AB + tuhý roztok</a><a href="#vant-hoffovy-diagramy">Van’t Hoff</a><a href="#kvaternarni-systemy">Kvaternární systémy</a><a href="#mgo-al2o3-sio2">MgO–Al₂O₃–SiO₂</a></nav><div class="tbTheme" role="group" aria-label="Vzhled stránky"><button type="button" data-t="light" aria-pressed="false" title="Světlý vzhled" aria-label="Světlý vzhled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><button type="button" data-t="dark" aria-pressed="false" title="Tmavý vzhled" aria-label="Tmavý vzhled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div></div>
+<div class="tocbar"><a class="tbBrand" href="#top" title="Na začátek stránky"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 29 27H3z" fill="var(--accBg)" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/><path d="M16 4v13M3 27l13-10 13 10" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" opacity=".75"/><circle cx="16" cy="17" r="2.6" fill="var(--acc)"/></svg><span>Fázové diagramy<span class="tbLong"> krok za krokem</span></span></a><nav class="toc" aria-label="Obsah"><a href="#rozcestnik">↑ Rozcestník</a><a href="#mod-uceni">Mód učení</a><a href="#binarni-eutektikum">Binární eutektikum</a><a href="#slouceniny-a-tuhe-roztoky">Sloučeniny a tuhé roztoky</a><a href="#ternarni-slozeni">Ternární složení</a><a href="#ternarni-systemy">Ternární systémy</a><a href="#ternarni-sloucenina">Ternární sloučenina v 3D</a><a href="#krystalizace-v-modelu">Krystalizace v modelu</a><a href="#cary-a-body">Čáry a body</a><a href="#tuhe-roztoky">Tuhé roztoky</a><a href="#sloucenina-ab-tuhy-roztok">AB + tuhý roztok</a><a href="#vant-hoffovy-diagramy">Van’t Hoff</a><a href="#kvaternarni-systemy">Kvaternární systémy</a><a href="#mgo-al2o3-sio2">MgO–Al₂O₃–SiO₂</a><a href="#ellinghamovy-diagramy">Ellinghamovy diagramy</a></nav><div class="tbTheme" role="group" aria-label="Vzhled stránky"><button type="button" data-t="light" aria-pressed="false" title="Světlý vzhled" aria-label="Světlý vzhled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><button type="button" data-t="dark" aria-pressed="false" title="Tmavý vzhled" aria-label="Tmavý vzhled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div></div>
 <main>
 <div class="anc" id="binarni-eutektikum"></div>
 <section class="band" id="binar">
@@ -932,7 +937,81 @@ html.lmOn{overflow:hidden}
 <li><b>Podíly fází:</b> když je tavenina v bodě M na hraniční křivce, spojte M s body obou krystalizujících fází. Výchozí bod leží uvnitř vzniklého <b>Dahlova trojúhelníku</b> a jeho poloha v trojúhelníku dává podíly taveniny a obou fází. Přímka z M přes výchozí bod protne spojnici obou fází v bodě, který udává jejich poměr.</li>
 </ol>
 <p class="note">Schematický model nahoře má tvary ploch zvolené pro názornost, nejde o naměřená data. Reálný diagram je převzatý z prezentace z přednášky; údaje o fázích jsou z uvedených zdrojů.</p>
-<h3 style="margin-top:24px" id="zdroje">Zdroje</h3>
+</section>
+<div class="anc" id="ellinghamovy-diagramy"></div>
+<section class="band" id="ell">
+<h2>Ellinghamovy diagramy</h2>
+<p class="sub">Standardní Gibbsova energie vzniku oxidů z prvků v závislosti na teplotě, vždy přepočtená na <b>1 mol O₂</b>. V přednášce se tentýž diagram jmenuje <b>Richardsonův</b>: je to Ellinghamův diagram doplněný o stupnice p(O₂), H₂/H₂O a CO/CO₂. Vyberte, co chcete zjistit, klepněte na čáru oxidu a posuňte teplotu. Čáry jsou spočítané ze skutečných termodynamických dat (viz <a href="#el-data">data</a>).</p>
+<div class="ctl"><span class="small">Co zjistit:</span><div class="seg" id="elMode" role="group" aria-label="Co zjistit"><button type="button" data-v="st" class="on" aria-pressed="true">Stálost a p(O₂)</button><button type="button" data-v="H2" aria-pressed="false">Redukce H₂</button><button type="button" data-v="CO" aria-pressed="false">Redukce CO</button><button type="button" data-v="C" aria-pressed="false">Redukce uhlíkem</button><button type="button" data-v="Me" aria-pressed="false">Redukce kovem</button></div></div>
+<div class="ctl" id="elOxRow"><span class="small">Oxid:</span><span id="elOx" style="display:contents"></span></div>
+<div class="ctl" id="elMeRow" hidden><span class="small">Redukuje kov:</span><span id="elMe" style="display:contents"></span></div>
+<div class="two">
+<div>
+<div class="fig2 figEL" id="elBox"></div>
+<div class="ctl" id="elOpt"><button type="button" id="elLec" class="tg" aria-pressed="false">Jen čáry z přednášky</button><button type="button" id="elKcal" class="tg" aria-pressed="false">Osa v kcal</button><button type="button" id="elAir" class="tg" aria-pressed="false">Vzduch p(O₂) = 0,21 atm</button></div>
+<div class="tslide"><label for="elT">Teplota: <b id="elTv"></b></label><input type="range" id="elT" min="0" max="2200" step="5" value="1000"></div>
+<div class="tslide" id="elLrBox" hidden><label for="elLr">Poměr <span id="elLrN">H₂/H₂O</span>: <b id="elLrv"></b></label><input type="range" id="elLr" min="-2" max="10" step="1" value="0"></div>
+</div>
+<div>
+<div class="find" id="elFind" aria-live="polite"></div>
+<h3 style="margin-top:18px;font-size:19px">Jak to odečíst z diagramu</h3>
+<ol class="how" id="elHow"></ol>
+</div>
+</div>
+
+<div class="grid" style="margin-top:22px">
+<article class="card"><h3>Co je v diagramu</h3>
+<p>Každá čára patří jedné reakci kov + O₂ → oxid. Pro ni platí ΔG° = ΔH° − T·ΔS°. Protože ΔH° ani ΔS° se s teplotou skoro nemění, je čára přímka <b>ΔG° = A + B·T</b>: úsek A na ose 0 K je přibližně ΔH° a sklon B je −ΔS°.</p>
+<p>Všechny reakce jsou vztažené na <b>1 mol O₂</b> (4 Ag, 2 Ni, 4/3 Al, Si…). Proto lze čáry přímo porovnávat a <b>rozdíl dvou čar</b> je ΔG° výměnné reakce, například 4/3 Al + 2/3 Cr₂O₃ → 2/3 Al₂O₃ + 4/3 Cr.</p>
+<p>Ellingham sestavil diagram v roce 1944, Richardson a Jeffes ho v roce 1948 doplnili o stupnice. Stejně se kreslí i diagramy sulfidů nebo chloridů (na 1 mol S₂ nebo Cl₂).</p></article>
+<article class="card"><h3>Proč čáry stoupají a čára CO klesá</h3>
+<p>Při oxidaci kovu se spotřebuje 1 mol plynného O₂ a vznikne pevný oxid. Plynu ubývá, ΔS° je asi −130 až −220 J/K, a sklon −ΔS° je proto kladný.</p>
+<p>U <span class="rx">C + O₂ → CO₂</span> se počet molů plynu nemění, ΔS° ≈ 0 a čára je skoro vodorovná. U <span class="rx">2 C + O₂ → 2 CO</span> plynu přibývá, ΔS° &gt; 0 a čára klesá. Proto uhlík při dost vysoké teplotě redukuje téměř všechny oxidy.</p>
+<p>Čáry <span class="rx">2 H₂ + O₂ → 2 H₂O</span> a <span class="rx">2 CO + O₂ → 2 CO₂</span> stoupají, protože ubude 1 mol plynu, ale méně strmě než čáry kovů.</p></article>
+<article class="card"><h3>Zlomy M, B a T</h3>
+<p>Na čáře je zlom tam, kde některá látka mění skupenství nebo modifikaci: <b>M</b> tání, <b>B</b> var, <b>T</b> přeměna v tuhém stavu. Tečka je přeměna kovu, čtvereček přeměna oxidu.</p>
+<p>Když taje nebo vře <b>kov</b> (výchozí látka), jeho entropie vzroste a ΔS° reakce se zmenší. Čára zestrmí, výrazně hlavně po varu: Zn při 907 °C, Mg při 1093 °C, Ca při 1500 °C.</p>
+<p>Když taje <b>oxid</b> (produkt), ΔS° reakce se zvětší a čára se naopak naklání méně, například Cu₂O při 1244 °C nebo Al₂O₃ při 2054 °C.</p></article>
+<article class="card"><h3>Stálost oxidů a tepelný rozklad</h3>
+<p><b>Čím níž čára leží, tím je oxid stálejší.</b> Kov s nižší čarou redukuje oxid kovu s čarou vyšší: hliník redukuje Cr₂O₃ (aluminotermie), Si, Mn a Al odkysličují ocel, protože jejich čáry leží pod FeO.</p>
+<p>Kde se dvě čáry protnou, pořadí se obrátí. Hořčík redukuje Al₂O₃ jen pod asi <span data-el="mgal"></span>, nad touto teplotou je to naopak.</p>
+<p>Kde čára protne ΔG° = 0, oxid se za p(O₂) = 1 atm rozkládá na kov a kyslík: Ag₂O asi od <span data-el="ag1"></span>, na vzduchu už od <span data-el="ag2"></span>.</p></article>
+<article class="card"><h3>Stupnice p(O₂), H₂/H₂O a CO/CO₂</h3>
+<p>V rovnováze kov–oxid platí ΔG° = RT·ln p*(O₂). Pro stálý tlak je to přímka z bodu <b>O</b> (0 K, ΔG° = 0), a tak se na pravý okraj dá vynést stupnice p*(O₂). <b>Postup:</b> bod na čáře oxidu spojte pravítkem s bodem O a prodlužte až na stupnici.</p>
+<p>Pro směs vodíku a páry platí ΔG = ΔG°(H₂O) + 2RT·ln(p(H₂O)/p(H₂)). Všechny tyto přímky vycházejí z bodu <b>H</b> na ose 0 K, pro CO/CO₂ z bodu <b>C</b>. Přímka z H přes bod oxidu ukáže na stupnici H₂/H₂O poměr, který je s oxidem v rovnováze.</p></article>
+<article class="card"><h3>Redukce: rozdíl dvou čar</h3>
+<p>Reakci 2 MeO + 2 CO → 2 Me + 2 CO₂ (a) lze složit ze dvou reakcí v diagramu: 2 Me + O₂ → 2 MeO (b) a 2 CO + O₂ → 2 CO₂ (c). Platí (a) = (c) − (b), takže</p>
+<p class="eq">Δ<sub>a</sub>G° = Δ<sub>c</sub>G° − Δ<sub>b</sub>G°</p>
+<p>Rovnováhu představuje <b>průsečík čar</b>. Kde čára oxidu leží <b>nad</b> čárou redukovadla, je Δ<sub>a</sub>G° &lt; 0 a redukce běží samovolně. Stejně u vodíku, uhlíku i kovů.</p></article>
+</div>
+
+<h3 style="margin-top:28px">Postup u zkoušky: od které teploty redukuje vodík Cr₂O₃?</h3>
+<ol class="how">
+<li><b>Reakce:</b> Cr₂O₃ + 3 H₂ → 2 Cr + 3 H₂O (a). Na 1 mol O₂: 2/3 Cr₂O₃ + 2 H₂ → 4/3 Cr + 2 H₂O.</li>
+<li><b>Dílčí reakce z diagramu:</b> 4/3 Cr + O₂ → 2/3 Cr₂O₃ (b) a 2 H₂ + O₂ → 2 H₂O (c). Platí Δ<sub>a</sub>G° = Δ<sub>c</sub>G° − Δ<sub>b</sub>G°.</li>
+<li><b>Porovnejte čáry:</b> čára H₂O leží v celém diagramu nad čárou Cr₂O₃, takže Δ<sub>a</sub>G° &gt; 0. Vodík s poměrem H₂/H₂O = 1 Cr₂O₃ neredukuje při žádné teplotě.</li>
+<li><b>Pravítko:</b> přebytek vodíku čáru pootočí kolem bodu H dolů. Spojte bod H s hodnotou poměru na stupnici H₂/H₂O; průsečík s čarou Cr₂O₃ je teplota, od které redukce běží. Podle těchto dat: H₂/H₂O = 10³ od asi <span data-el="cr3"></span>, 10⁴ od asi <span data-el="cr4"></span>, 10⁵ od asi <span data-el="cr5"></span>.</li>
+<li><b>Závěr:</b> Cr₂O₃ redukuje jen velmi suchý vodík a za vysoké teploty. Čím sušší vodík, tím nižší teplota stačí. Vyzkoušejte to nahoře v režimu Redukce H₂.</li>
+</ol>
+
+<h3 style="margin-top:28px">Čísla z přednášky a z tabulek</h3>
+<p class="sub" style="margin-bottom:14px">Diagram v přednášce je starší a v kcal, proto se průsečíky od těchto dat liší o desítky stupňů. U zkoušky odečítejte z diagramu, který dostanete.</p>
+<table class="stack" id="elLecTab">
+<thead><tr><th>Co</th><th>Přednáška</th><th>Tato data</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<details class="params" id="el-data" style="margin-top:22px"><summary>Data: ΔG° = A + B·T pro všechny čáry</summary>
+<p class="small" style="margin:6px 0 10px">ΔG° v kJ na 1 mol O₂, T v kelvinech. Mezi fázovými přeměnami je čára přímka, v přeměně se mění A i B. Oxidy z tabulek NIST-JANAF jsou proložené lomenou přímkou, která se od tabulek liší nejvýš o 3 kJ. Čáry plynů jsou přímky (stupnice H₂/H₂O a CO/CO₂ přímky potřebují) proložené daty v rozsahu 500–2000 K tak, aby Boudouardova rovnováha (700 °C) a průsečík čar H₂O a CO₂ (823 °C) seděly přesně. Mezi 430 a 1530 °C se od tabulek liší nejvýš o 1,5 kJ, na okrajích diagramu až o 7 kJ.</p>
+<table class="stack" id="elTab">
+<thead><tr><th>Reakce</th><th>Platí</th><th>A / kJ</th><th>B / (J/K)</th><th>Zdroj</th></tr></thead>
+<tbody></tbody>
+</table>
+</details>
+<p class="note">Zdroje dat: <a href="https://janaf.nist.gov/">NIST-JANAF Thermochemical Tables</a> (Chase, 4. vydání 1998); pro NiO, ZnO, MnO a Ag₂O, které v JANAF nejsou, ΔH° a S° při 298 K z tabulek NBS (Wagman a kol., J. Phys. Chem. Ref. Data 11, suppl. 2, 1982) a tepelné kapacity z Perryho příručky (tabulka 2-151). Ellingham, J. Soc. Chem. Ind. 63 (1944) 125; Richardson a Jeffes, J. Iron Steel Inst. 160 (1948) 261.</p>
+</section>
+<section class="band" id="zdr">
+<h2 id="zdroje">Zdroje</h2>
 <ul class="src">
 <li class="srcMain"><b>Hlavní zdroj:</b> prezentace ke kurzu Fázové rovnováhy anorganických materiálů (MC_FRAM 26/27Z), Fakulta chemická VUT v Brně. Garant kurzu: <a href="https://www.fch.vut.cz/lide/frantisek-soukal-17661/publikacni-vysledky">doc. Ing. František Šoukal, Ph.D.</a> Autoři kurzu: prof. Ing. Petr Ptáček, Ph.D., doc. Ing. František Šoukal, Ph.D. a Ing. Tomáš Solný, Ph.D. Z prezentací vychází výklad, diagramy a příklady na celé stránce. Stránka je zveřejněná se svolením garanta kurzu.</li>
 <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0955221911004766">Cordierite synthesis (J. Eur. Ceram. Soc.): cordierit taje inkongruentně při 1465 °C na mullit a taveninu</a></li>
@@ -940,6 +1019,10 @@ html.lmOn{overflow:hidden}
 <li><a href="https://ceramics.onlinelibrary.wiley.com/doi/10.1111/j.1151-2916.1950.tb12765.x">Foster (1950): sapphirin taje inkongruentně kolem 1475 °C na spinel a taveninu</a></li>
 <li><a href="https://www.researchgate.net/publication/231855183_Thermodynamic_assessment_of_the_MgO-AL2O3-SiO2_system">Thermodynamic assessment of the MgO–Al₂O₃–SiO₂ system (ResearchGate): ternární eutektikum forsterit + protoenstatit + cordierit při 1364 ± 3 °C</a></li>
 <li><a href="https://archive.lib.cmu.ac.th/full/T/2016/mat70316spp_ch2.pdf">Chiang Mai University, přehled literatury: cordierit leží v poli primární krystalizace mullitu</a></li>
+<li><a href="https://janaf.nist.gov/">NIST-JANAF Thermochemical Tables (Chase, 4. vydání 1998): Gibbsovy energie vzniku oxidů a plynů pro Ellinghamův diagram</a></li>
+<li>Wagman a kol.: The NBS tables of chemical thermodynamic properties, J. Phys. Chem. Ref. Data 11, suppl. 2 (1982): ΔH° a S° při 298 K pro NiO, ZnO, MnO a Ag₂O</li>
+<li>Perry’s Chemical Engineers’ Handbook, tabulka 2-151: tepelné kapacity anorganických látek</li>
+<li>H. J. T. Ellingham, J. Soc. Chem. Ind. 63 (1944) 125; F. D. Richardson a J. H. E. Jeffes, J. Iron Steel Inst. 160 (1948) 261: Ellinghamův diagram a stupnice p(O₂), H₂/H₂O a CO/CO₂</li>
 </ul>
 <p class="note">Použitý software: písma Inter a Space Grotesk (<a href="vendor/fonts/LICENSE-Inter-OFL.txt">SIL Open Font License</a>) a knihovna three.js r128 (<a href="vendor/LICENSE-three.txt">licence MIT</a>).</p>
 </section>
@@ -3777,7 +3860,8 @@ const CFG=[
 [$('vhBox'),[q('#vhBox+.ctl'),tS('vhF'),up('#vhPlay','.ctl')],{row:q('#vhBox+.ctl')}],
 [$('qWrap'),[up('#qMode','.ctl'),q('#qWrap+.ctl'),tS('qT'),q('#kvat .qComp'),up('#qComp','.find')]],
 [$('qNetBox'),[tS('qT'),$('qLeg')]],
-[$('cvBoxM'),[up('#presetsM','.ctl'),up('#bAlk','.ctl'),$('dBoxM'),$('legM')]]];
+[$('cvBoxM'),[up('#presetsM','.ctl'),up('#bAlk','.ctl'),$('dBoxM'),$('legM')]],
+[$('elBox'),[up('#elMode','.ctl'),$('elOxRow'),$('elMeRow'),$('elOpt'),tS('elT'),$('elLrBox'),$('elFind')],{row:$('elOpt')}]];
 let cur=null;
 const fit=()=>{if(!cur)return;const {it,st}=cur;const f=it.fig,W=st.stage.clientWidth,H=st.stage.clientHeight;if(!W||!H)return;
 const base=(st.css?st.css+';':'')+'margin:0;max-height:none;max-width:none;flex:none;';
@@ -4468,7 +4552,7 @@ const STEPS=[
 {id:'uvod',ch:0,t:'Co vás čeká',mount(A){const V=A.V;V.sys='eut';V.show={};
  A.set(head(A)+'<p>Tento průvodce vás provede fázovými diagramy od úplných základů až k typickým otázkám u zkoušky. Nic nemusíte znát předem.</p><p>U zkoušky obvykle dostanete diagram a složení taveniny <b>X</b> a máte vysvětlit:</p><ul><li>která fáze začne krystalizovat jako první a kdy,</li><li>kudy se při ochlazování pohybuje složení taveniny (<b>krystalizační dráha</b>),</li><li>co se děje v každém bodě dráhy a které fáze jsou právě v rovnováze,</li><li>jaké je v daném okamžiku složení taveniny a kolik je které fáze,</li><li>kde krystalizace skončí a z čeho bude ztuhlý materiál.</li></ul><p>Vlevo je ukázka takové dráhy v ternárním (třísložkovém) systému. Teď jí ještě nemusíte rozumět, na konci průvodce ji popíšete sami.</p>'+
  task('<p>Spusťte ochlazování a pak klepněte do trojúhelníku na jiné místo. Dráha se pro nové složení X přepočítá.</p>','<div data-r="ex"></div>')+
- '<div class="lmMore"><b>Jak průvodce ovládat</b><p class="small" style="margin-top:6px">Diagramy reagují na klepnutí a tažení (na počítači i šipky). Úkol se po splnění označí zeleně. Postup se ukládá v tomto prohlížeči, takže můžete kdykoli odejít a vrátit se. Mezi kroky se pohybujte tlačítky dole, osnovu otevřete tlačítkem vlevo nahoře. Tlačítko <b>↺ Úkol znovu</b> vrátí aktuální úkol na začátek, <b>⟲ Smazat postup</b> po potvrzení vymaže celý postup a tlačítko <b>Jen na zkoušku</b> skryje kroky, které na zkoušku nejsou (zatím Van’t Hoffovy diagramy a kvaternární systémy). U ternárních map je vlevo nahoře tlačítko <b>▲ 3D</b> a <b>⟳ Otáčet</b>.</p><p class="small" style="margin-top:6px"><b>Co projdete:</b> binární diagramy (eutektikum, sloučeniny, tuhé roztoky), složení v trojúhelníku, ternární mapa a krystalizační dráhy krok za krokem, ternární sloučeniny a tuhé roztoky, Van’t Hoffovy diagramy, kvaternární systémy, reálný systém MgO–Al₂O₃–SiO₂ a <b>teorie ke zkoušce</b> (chemický potenciál, Clapeyronova rovnice, modifikační přeměny, Richardsonův diagram a redukce oxidů, transportní reakce, Le Chatelierova–Schröderova rovnice). Na konci je zkouška nanečisto.</p></div>');
+ '<div class="lmMore"><b>Jak průvodce ovládat</b><p class="small" style="margin-top:6px">Diagramy reagují na klepnutí a tažení (na počítači i šipky). Úkol se po splnění označí zeleně. Postup se ukládá v tomto prohlížeči, takže můžete kdykoli odejít a vrátit se. Mezi kroky se pohybujte tlačítky dole, osnovu otevřete tlačítkem vlevo nahoře. Tlačítko <b>↺ Úkol znovu</b> vrátí aktuální úkol na začátek, <b>⟲ Smazat postup</b> po potvrzení vymaže celý postup a tlačítko <b>Jen na zkoušku</b> skryje kroky, které na zkoušku nejsou (zatím Van’t Hoffovy diagramy a kvaternární systémy). U ternárních map je vlevo nahoře tlačítko <b>▲ 3D</b> a <b>⟳ Otáčet</b>.</p><p class="small" style="margin-top:6px"><b>Co projdete:</b> binární diagramy (eutektikum, sloučeniny, tuhé roztoky), složení v trojúhelníku, ternární mapa a krystalizační dráhy krok za krokem, ternární sloučeniny a tuhé roztoky, Van’t Hoffovy diagramy, kvaternární systémy, reálný systém MgO–Al₂O₃–SiO₂ a <b>teorie ke zkoušce</b> (chemický potenciál, Clapeyronova rovnice, modifikační přeměny, transportní reakce, Le Chatelierova–Schröderova rovnice) a <b>Ellinghamovy (Richardsonovy) diagramy</b> s redukcí oxidů. Na konci je zkouška nanečisto.</p></div>');
  const ex=explorer(A,A.q('[data-r="ex"]'),{list:false,live:false,find:false,slider:false,u0:0,dur:6000,onX:(z,R)=>{if(A.started)A.done();}});
  ex.setX(X1);A.started=true;A.later(()=>ex.play(),500);A.hint('Klepněte kamkoli do trojúhelníku');}},
 
@@ -5363,7 +5447,7 @@ const THMAP=(()=>{const {FN,rg}=TY;
   {id:'th-rad',c:0,r:4,t:'Přeměny 1. a 2. řádu'},
   {id:'th-modif',c:0,r:5,t:'Modifikační přeměny'},
   {id:'th-rozklad',c:1,r:0,t:'Tepelný rozklad'},
-  {id:'th-rich',c:1,r:1,t:'Richardsonův diagram',star:1},
+  {id:'th-rich',c:1,r:1,t:'Ellinghamův (Richardsonův) diagram',star:1},
   {id:'th-red',c:1,r:2,t:'Redukce oxidů CO a H₂',star:1},
   {id:'th-boud',c:1,r:3,t:'Redukce uhlíkem, Boudouard',star:1},
   {id:'th-trans',c:1,r:4,t:'Transportní reakce',star:1},
@@ -5695,42 +5779,60 @@ const TH_STEPS=[
  A.hint('Klepněte do grafu');}},
 ];
 
-/* ---------- Richardsonův (Ellinghamův) diagram: data a kreslení ---------- */
+/* ---------- Ellinghamův (Richardsonův) diagram: data a kreslení ---------- */
 const EL=(()=>{const {R,K0,nf,sci,sup,p10,frame,path,stroke,clip,tag,rg,FN}=TY;
- // ΔfH° (kJ/mol oxidu) a S° (J/(K·mol)) při 298 K; přechody kovu: [T/K, ΔH/kJ·mol⁻¹, M = tání, B = var]
+ /* ΔG° = A + B·T v kJ na 1 mol O₂ (T v K), po úsecích mezi fázovými přeměnami.
+    Zdroj: NIST-JANAF Thermochemical Tables (Chase 1998). ΔfG° oxidu je proložené lomenou přímkou se zlomy v teplotách přeměn
+    (od tabulek se liší nejvýš o 3 kJ). NiO, ZnO a MnO v JANAF nejsou: ΔfH° a S° při 298 K z tabulek NBS (Wagman a kol. 1982),
+    c_p oxidu z Perryho tabulek, kov a O₂ z JANAF (stejný postup u oxidů z JANAF sedí s tabulkami do 4 kJ). Ag₂O: jen data při 298 K.
+    seg: [T0/K, A/kJ, B/(kJ/K)], tr: [T/K, M tání | B var | T přeměna v tuhém stavu, k kov | o oxid, ΔH přeměny v kJ/mol] */
  const OX=[
-  {id:'Ag2O',f:'Ag₂O',me:'Ag',x:2,y:1,n:4,m:2,H:-31.05,So:121.3,Sm:42.55,tr:[]},
-  {id:'Cu2O',f:'Cu₂O',me:'Cu',x:2,y:1,n:4,m:2,H:-168.6,So:93.14,Sm:33.15,tr:[[1358,13.26,'M']]},
-  {id:'NiO',f:'NiO',me:'Ni',x:1,y:1,n:2,m:2,H:-239.7,So:37.99,Sm:29.87,tr:[[1728,17.48,'M']]},
-  {id:'FeO',f:'FeO',me:'Fe',x:1,y:1,n:2,m:2,H:-272.0,So:60.75,Sm:27.28,tr:[[1811,13.81,'M']]},
-  {id:'ZnO',f:'ZnO',me:'Zn',x:1,y:1,n:2,m:2,H:-350.5,So:43.65,Sm:41.63,tr:[[693,7.32,'M'],[1180,115.3,'B']]},
-  {id:'Cr2O3',f:'Cr₂O₃',me:'Cr',x:2,y:3,n:4/3,m:2/3,H:-1139.7,So:81.2,Sm:23.77,tr:[[2180,21.0,'M']]},
-  {id:'MnO',f:'MnO',me:'Mn',x:1,y:1,n:2,m:2,H:-385.2,So:59.71,Sm:32.01,tr:[[1519,12.91,'M'],[2334,221,'B']]},
-  {id:'SiO2',f:'SiO₂',me:'Si',x:1,y:2,n:1,m:1,H:-910.7,So:41.46,Sm:18.83,tr:[[1687,50.21,'M']]},
-  {id:'TiO2',f:'TiO₂',me:'Ti',x:1,y:2,n:1,m:1,H:-944.0,So:50.62,Sm:30.72,tr:[[1941,14.15,'M']]},
-  {id:'ZrO2',f:'ZrO₂',me:'Zr',x:1,y:2,n:1,m:1,H:-1100.6,So:50.38,Sm:38.87,tr:[[2128,21.0,'M']]},
-  {id:'Al2O3',f:'Al₂O₃',me:'Al',x:2,y:3,n:4/3,m:2/3,H:-1675.7,So:50.92,Sm:28.33,tr:[[933,10.71,'M']]},
-  {id:'MgO',f:'MgO',me:'Mg',x:1,y:1,n:2,m:2,H:-601.6,So:26.95,Sm:32.68,tr:[[923,8.48,'M'],[1363,127.4,'B']]},
-  {id:'CaO',f:'CaO',me:'Ca',x:1,y:1,n:2,m:2,H:-634.9,So:38.1,Sm:41.59,tr:[[1115,8.54,'M'],[1757,154.7,'B']]}];
+  {id:'Ag2O',f:'Ag₂O',me:'Ag',x:2,y:1,n:4,m:2,src:'N298',seg:[[0,-62.10,0.132747]],tr:[]},
+  {id:'Cu2O',f:'Cu₂O',me:'Cu',x:2,y:1,n:4,m:2,src:'J',seg:[[0,-338.80,0.147229],[1358,-370.30,0.170427],[1516.7,-244.01,0.087157]],tr:[[1358,'M','k',13.14],[1516.7,'M','o',64.77]]},
+  {id:'NiO',f:'NiO',me:'Ni',x:1,y:1,n:2,m:2,src:'N',seg:[[0,-473.08,0.174555],[1728,-485.30,0.181621]],tr:[[1728,'M','k',17.16]]},
+  {id:'FeO',f:'FeO',me:'Fe',x:1,y:1,n:2,m:2,src:'J',seg:[[0,-539.76,0.126194],[1184,-537.89,0.124614],[1657.5,-483.75,0.091955],[1809,-511.02,0.107029]],tr:[[1184,'T','k',0.90],[1665,'T','k',0.84],[1809,'M','k',13.81],[1650,'M','o',24.06]]},
+  {id:'ZnO',f:'ZnO',me:'Zn',x:1,y:1,n:2,m:2,src:'N',seg:[[0,-699.16,0.196229],[692.7,-715.58,0.219920],[1180.2,-919.61,0.392801]],tr:[[692.7,'M','k',7.32],[1180.2,'B','k',115.31]]},
+  {id:'Cr2O3',f:'Cr₂O₃',me:'Cr',x:2,y:3,n:4/3,m:2/3,src:'J',seg:[[0,-751.21,0.170732],[2130,-778.42,0.183504]],tr:[[2130,'M','k',20.50]]},
+  {id:'MnO',f:'MnO',me:'Mn',x:1,y:1,n:2,m:2,src:'N',seg:[[0,-769.03,0.145940],[980,-766.84,0.143715],[1361,-775.12,0.149792],[1412,-769.03,0.145484],[1519,-802.26,0.167358],[2334.5,-1267.93,0.366828]],tr:[[980,'T','k',2.23],[1361,'T','k',2.12],[1412,'T','k',1.88],[1519,'M','k',12.06],[2334.5,'B','k',225.98]]},
+  {id:'SiO2',f:'SiO₂',me:'Si',x:1,y:2,n:1,m:1,src:'J',seg:[[0,-910.41,0.181403],[847,-903.62,0.173383],[1690.5,-934.21,0.191478]],tr:[[1685,'M','k',50.21],[847,'T','o',0.73],[1696,'M','o',7.68]]},
+  {id:'TiO2',f:'TiO₂',me:'Ti',x:1,y:2,n:1,m:1,src:'J',seg:[[0,-942.11,0.179662],[1166,-937.83,0.175986],[1939,-950.40,0.182469],[2130,-881.92,0.150321]],tr:[[1166,'T','k',4.17],[1939,'M','k',14.15],[2130,'M','o',66.94]]},
+  {id:'ZrO2',f:'ZrO₂',me:'Zr',x:1,y:2,n:1,m:1,src:'J',seg:[[0,-1094.84,0.186994],[1135,-1088.17,0.181116],[1478,-1081.30,0.176472],[2125,-1100.90,0.185693]],tr:[[1135,'T','k',4.02],[2125,'M','k',20.92],[1478,'T','o',5.94]]},
+  {id:'Al2O3',f:'Al₂O₃',me:'Al',x:2,y:3,n:4/3,m:2/3,src:'J',seg:[[0,-1117.47,0.209869],[933.5,-1124.67,0.217583],[2327,-1022.28,0.173580]],tr:[[933.5,'M','k',10.71],[2327,'M','o',111.09]]},
+  {id:'MgO',f:'MgO',me:'Mg',x:1,y:1,n:2,m:2,src:'J',seg:[[0,-1201.46,0.214138],[923,-1220.15,0.234387],[1366.1,-1457.83,0.408368]],tr:[[923,'M','k',8.48],[1366.1,'B','k',127.87]]},
+  {id:'CaO',f:'CaO',me:'Ca',x:1,y:1,n:2,m:2,src:'J',seg:[[0,-1268.86,0.207966],[716,-1267.80,0.206484],[1115,-1286.66,0.223395],[1773.7,-1568.97,0.382564]],tr:[[716,'T','k',0.93],[1115,'M','k',8.54],[1773.7,'B','k',149.05]]}];
  const cf=v=>{const s=Math.abs(v-1)<1e-9?'':(Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):(Math.abs(v*3-Math.round(v*3))<1e-9?Math.round(v*3)+'/3':String(v)));return s?s+' ':'';};
- OX.forEach(o=>{let A=o.m*o.H,B=-(o.m*o.So-o.n*o.Sm-205.15)/1000;o.seg=[{T0:0,A,B}];for(const [Tt,h,k] of o.tr){A-=o.n*h;B+=o.n*h/Tt;o.seg.push({T0:Tt,A,B,k});}o.rx=cf(o.n)+o.me+' + O₂ → '+cf(o.m)+o.f;});
+ OX.forEach(o=>{o.seg=o.seg.map(([T0,A,B])=>({T0,A,B}));o.tr=o.tr.map(([T,k,w,h])=>({T,k,w,h})).sort((a,b)=>a.T-b.T);o.rx=cf(o.n)+o.me+' + O₂ → '+cf(o.m)+o.f;});
  const OXI={};OX.forEach(o=>OXI[o.id]=o);
- const G=(o,T)=>{let s=o.seg[0];for(const q of o.seg)if(T>=q.T0)s=q;return s.A+s.B*T;};// T v K, kJ/mol O₂
- const GAS={H2:{rx:'2 H₂ + O₂ → 2 H₂O(g)',A:-483.66,B:0.08885,col:'#e8590c',pt:'H',sc:'H₂/H₂O'},CO:{rx:'2 CO + O₂ → 2 CO₂',A:-565.96,B:0.17291,col:'#7b8a93',pt:'C',sc:'CO/CO₂'},C2:{rx:'C + O₂ → CO₂',A:-393.51,B:-0.0029},C1:{rx:'2 C + O₂ → 2 CO',A:-221.06,B:-0.17871}};
+ const segAt=(o,T)=>{let s=o.seg[0];for(const q of o.seg)if(T>=q.T0)s=q;return s;};
+ const G=(o,T)=>{const s=segAt(o,T);return s.A+s.B*T;};// T v K, kJ/mol O₂
+ // plyny: přímky proložené daty JANAF v rozsahu 500–2000 K a vedené přesnými průsečíky (Boudouard 700 °C, H₂O = CO₂ při 823 °C); stupnice H₂/H₂O a CO/CO₂ potřebují přímky
+ const GAS={H2:{rx:'2 H₂ + O₂ → 2 H₂O(g)',A:-497.99,B:0.112666,col:'#e8590c',pt:'H',sc:'H₂/H₂O'},CO:{rx:'2 CO + O₂ → 2 CO₂',A:-562.92,B:0.171876,col:'#7b8a93',pt:'C',sc:'CO/CO₂'},C2:{rx:'C + O₂ → CO₂',A:-395.12,B:-0.000753},C1:{rx:'2 C + O₂ → 2 CO',A:-227.05,B:-0.173395}};
  const LN10=Math.LN10;
  // lr = log10(p(H₂)/p(H₂O)) nebo log10(p(CO)/p(CO₂))
  const Gg=(k,T,lr)=>{const g=GAS[k];return g.A+g.B*T-2*R*LN10*(lr||0)*T/1000;};
  const Gc=T=>Math.min(Gg('C1',T),Gg('C2',T));
- const Gred=(k,T,lr)=>k==='C'?Gc(T):Gg(k,T,lr);
+ // redukovadlo: 'H2', 'CO', 'C' (uhlík) nebo id oxidu kovu, který redukuje (např. 'Al2O3' = hliník)
+ const Gred=(k,T,lr)=>k==='C'?Gc(T):(GAS[k]?Gg(k,T,lr):G(OXI[k],T));
  const TMIN=0,TMAX=2200,YMIN=-1300;
+ const LEC=['NiO','ZnO','SiO2','Al2O3','CaO'];// čáry oxidů v diagramu z přednášky
+ // průsečíky dvou čar (°C), funkce berou T v K
+ const xs=(fa,fb)=>{const out=[];let prev=null;for(let Tc=TMIN;Tc<=TMAX;Tc+=1){const d=fa(Tc+K0)-fb(Tc+K0);if(prev!=null&&(d>0)!==(prev.d>0))out.push(prev.T+(Tc-prev.T)*prev.d/(prev.d-d));prev={T:Tc,d};}return out;};
  // teplotní intervaly (°C), kde čára oxidu leží nad čárou redukovadla
- const feas=(o,k,lr)=>{const out=[],xs=[];let prev=null,start=null;for(let Tc=TMIN;Tc<=TMAX;Tc+=1){const d=G(o,Tc+K0)-Gred(k,Tc+K0,lr);if(prev!=null&&(d>0)!==(prev.d>0)){const x=prev.T+(Tc-prev.T)*prev.d/(prev.d-d);xs.push(x);if(d>0)start=x;else{out.push([start==null?TMIN:start,x]);start=null;}}else if(prev==null&&d>0)start=TMIN;prev={T:Tc,d};}if(start!=null)out.push([start,TMAX]);return {iv:out,xs};};
- const ivTxt=(iv)=>{if(!iv.length)return null;return iv.map(([a,b])=>a<=TMIN+0.5&&b>=TMAX-0.5?'v celém rozsahu 0–2200 °C':(a<=TMIN+0.5?'pod '+nf(Math.round(b/5)*5)+' °C':(b>=TMAX-0.5?'nad '+nf(Math.round(a/5)*5)+' °C':'mezi '+nf(Math.round(a/5)*5)+' a '+nf(Math.round(b/5)*5)+' °C'))).join(' a ');};
+ const feas=(o,k,lr)=>{const out=[],xx=[];let prev=null,start=null;for(let Tc=TMIN;Tc<=TMAX;Tc+=1){const d=G(o,Tc+K0)-Gred(k,Tc+K0,lr);if(prev!=null&&(d>0)!==(prev.d>0)){const x=prev.T+(Tc-prev.T)*prev.d/(prev.d-d);xx.push(x);if(d>0)start=x;else{out.push([start==null?TMIN:start,x]);start=null;}}else if(prev==null&&d>0)start=TMIN;prev={T:Tc,d};}if(start!=null)out.push([start,TMAX]);return {iv:out,xs:xx};};
+ const r5=v=>Math.round(v/5)*5;
+ const ivTxt=(iv)=>{if(!iv.length)return null;return iv.map(([a,b])=>a<=TMIN+0.5&&b>=TMAX-0.5?'v celém rozsahu 0–2200 °C':(a<=TMIN+0.5?'pod '+nf(r5(b))+' °C':(b>=TMAX-0.5?'nad '+nf(r5(a))+' °C':'mezi '+nf(r5(a))+' a '+nf(r5(b))+' °C'))).join(' a ');};
  const coef=v=>v===1?'':v+' ';
- const redRx=(o,k)=>{const {x,y,f,me}=o;if(k==='H2')return f+' + '+coef(y)+'H₂ → '+coef(x)+me+' + '+coef(y)+'H₂O';if(k==='CO')return f+' + '+coef(y)+'CO → '+coef(x)+me+' + '+coef(y)+'CO₂';if(k==='C1')return f+' + '+coef(y)+'C → '+coef(x)+me+' + '+coef(y)+'CO';
+ const redRx=(o,k)=>{const {x,y,f,me}=o;if(OXI[k]){const r=OXI[k];return cf(r.n)+r.me+' + '+cf(o.m)+f+' → '+cf(r.m)+r.f+' + '+cf(o.n)+me;}
+  if(k==='H2')return f+' + '+coef(y)+'H₂ → '+coef(x)+me+' + '+coef(y)+'H₂O';if(k==='CO')return f+' + '+coef(y)+'CO → '+coef(x)+me+' + '+coef(y)+'CO₂';if(k==='C1')return f+' + '+coef(y)+'C → '+coef(x)+me+' + '+coef(y)+'CO';
   if(y%2===0)return f+' + '+coef(y/2)+'C → '+coef(x)+me+' + '+coef(y/2)+'CO₂';return '2 '+f+' + '+coef(y)+'C → '+coef(2*x)+me+' + '+coef(y)+'CO₂';};
- /* kreslení: cfg {sel, T (°C), unit 'kJ'|'kcal', scale 'O2'|'H2'|'CO'|null, red 'H2'|'CO'|'C'|null, lr, gas:true (slabě čáry plynů), cLines (čáry uhlíku)} */
- function draw(o,ctx,cfg){const TH=VW.TH,sm=o.w<480;const kc=cfg.unit==='kcal';const M=frame(o,{x0:-273,x1:TMAX,y0:YMIN,y1:0,ml:sm?40:50,mr:cfg.scale?(sm?40:52):(sm?10:16),mt:sm?30:36,mb:sm?38:44});const x0=M.X(0);
+ // Boudouardova rovnováha: průsečík čar C → CO₂ a C → CO (°C)
+ const TB=xs(T=>Gg('C1',T),T=>Gg('C2',T))[0];
+ const TRN={M:'tání',B:'var',T:'přeměna'};
+ const trTxt=(o,t)=>(t.k==='T'?'přeměna modifikace ':TRN[t.k]+' ')+(t.w==='o'?o.f:o.me)+' při '+nf(Math.round(t.T-K0))+' °C';
+ /* kreslení: cfg {sel, unit 'kJ'|'kcal', scale 'O2'|'H2'|'CO'|null, red 'H2'|'CO'|'C'|id oxidu|null, lr, gas (slabě čáry plynů), cLines (čáry uhlíku),
+    only (seznam viditelných oxidů), hl (další zvýrazněné oxidy, modře), air (přímka p(O₂) = 0,21 atm), shade:false (bez podbarvení)} */
+ function draw(o,ctx,cfg){const TH=VW.TH,sm=o.w<480;const kc=cfg.unit==='kcal';const HL=TH.dark?'#6aa9ef':'#2f6fb3';const hl=cfg.hl||[];
+  const M=frame(o,{x0:-273,x1:TMAX,y0:YMIN,y1:0,ml:sm?47:54,mr:cfg.scale?(sm?40:52):(sm?10:16),mt:sm?30:36,mb:sm?38:44});const x0=M.X(0);
   // osy a mřížka
   ctx.save();ctx.strokeStyle=rg(TH.line,0.75);ctx.lineWidth=1;const xt=[];for(let t=0;t<=TMAX;t+=(sm?400:200))xt.push(t);const yt=[];if(kc){for(let v=0;v*4.184>=YMIN;v-=50)yt.push(v*4.184);}else{for(let v=0;v>=YMIN;v-=100)yt.push(v);}
   for(const t of xt){ctx.beginPath();ctx.moveTo(M.X(t),M.mt);ctx.lineTo(M.X(t),M.mt+M.H);ctx.stroke();}for(const y of yt){ctx.beginPath();ctx.moveTo(x0,M.Y(y));ctx.lineTo(M.ml+M.W,M.Y(y));ctx.stroke();}
@@ -5739,16 +5841,19 @@ const EL=(()=>{const {R,K0,nf,sci,sup,p10,frame,path,stroke,clip,tag,rg,FN}=TY;
   ctx.font='500 '+(sm?10:11)+'px '+FN;ctx.fillStyle=TH.soft;ctx.textBaseline='middle';ctx.textAlign='center';for(const t of xt)ctx.fillText(t,M.X(t),M.mt+M.H+12);ctx.fillText('0 K',M.ml,M.mt+M.H+12);
   ctx.textAlign='right';for(const y of yt)ctx.fillText(nf(kc?y/4.184:y),M.ml-5,M.Y(y));
   ctx.font='600 '+(sm?11:12)+'px '+FN;ctx.fillStyle=TH.accInk;ctx.textAlign='center';ctx.fillText('teplota / °C',(x0+M.ml+M.W)/2,M.mt+M.H+(sm?27:31));
-  ctx.save();ctx.translate(sm?9:12,M.mt+M.H/2);ctx.rotate(-Math.PI/2);ctx.fillText('ΔG° / '+(kc?'kcal':'kJ')+' na 1 mol O₂',0,0);ctx.restore();ctx.restore();
+  ctx.save();ctx.translate(sm?8:11,M.mt+M.H/2);ctx.rotate(-Math.PI/2);ctx.fillText('ΔG° / '+(kc?'kcal':'kJ')+' na 1 mol O₂',0,0);ctx.restore();ctx.restore();
+  const vis=ox=>!cfg.only||cfg.only.includes(ox.id)||ox.id===cfg.sel||hl.includes(ox.id)||ox.id===cfg.red;
   // vyznačení oblasti samovolné redukce
-  if(cfg.red&&cfg.sel){const f=feas(OXI[cfg.sel],cfg.red,cfg.lr);for(const [a,b] of f.iv){ctx.fillStyle=rg(TH.ok||'#0f7a55',0.10);ctx.fillRect(M.X(a),M.mt,M.X(b)-M.X(a),M.H);}}
+  if(cfg.red&&cfg.sel&&cfg.shade!==false){const f=feas(OXI[cfg.sel],cfg.red,cfg.lr);for(const [a,b] of f.iv){ctx.fillStyle=rg(TH.ok||'#0f7a55',0.10);ctx.fillRect(M.X(a),M.mt,M.X(b)-M.X(a),M.H);}}
   clip(ctx,M,M.ml);
   const line=(fn,col,w,dash,al)=>{const pts=[];for(let Tc=0;Tc<=TMAX;Tc+=10)pts.push([Tc,fn(Tc+K0)]);path(ctx,M,pts);stroke(ctx,col,w,dash,al);};
   // stupnice: přímky z bodu O, H nebo C
-  const sc=cfg.scale,P0=sc==='O2'?[0,0]:(sc==='H2'?[0,GAS.H2.A]:(sc==='CO'?[0,GAS.CO.A]:null));
+  const sc=cfg.scale;
+  // přímka vzduchu: ΔG = RT·ln 0,21 (z bodu O)
+  if(cfg.air){ctx.save();ctx.beginPath();const a=M.P(-273,0),b=M.P(TMAX,R*(TMAX+K0)*Math.log(0.21)/1000);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.setLineDash([2,4]);ctx.strokeStyle='#2f6fb3';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();}
   // čáry oxidů
-  const lab=[];const oxCol=TH.dark?'rgba(223,241,247,0.55)':'rgba(6,34,46,0.5)';
-  for(const ox of OX){const on=ox.id===cfg.sel;line(T=>G(ox,T),on?TH.acc:oxCol,on?3.4:1.5,null,1);}
+  const oxCol=TH.dark?'rgba(223,241,247,0.55)':'rgba(6,34,46,0.5)';const redOx=OXI[cfg.red]?cfg.red:null;
+  for(const ox of OX){if(!vis(ox))continue;const on=ox.id===cfg.sel,h2=hl.includes(ox.id)||ox.id===redOx;line(T=>G(ox,T),on?TH.acc:(h2?HL:oxCol),on?3.4:(h2?3:1.5),null,1);}
   // plyny
   const gc=k=>k==='C1'||k==='C2'?(TH.dark?'#ced4da':'#495057'):GAS[k].col;
   if(cfg.gas){for(const k of ['H2','CO'])if(cfg.red!==k)line(T=>Gg(k,T,0),gc(k),1.6,[6,4],0.7);}
@@ -5757,7 +5862,7 @@ const EL=(()=>{const {R,K0,nf,sci,sup,p10,frame,path,stroke,clip,tag,rg,FN}=TY;
   ctx.restore();
   // body O, H, C na ose 0 K
   const dotL=(y,t,col)=>{const q=[M.ml,M.Y(y)];VW.dot0(ctx,q,5,col,'#fff',1.5);tag(ctx,t,q[0]+9,q[1],{align:'left',size:11,col,pad:3});};
-  if(sc==='O2'||cfg.showO)dotL(0,'O','#2f6fb3');if(sc==='H2'||cfg.red==='H2')dotL(GAS.H2.A,'H',GAS.H2.col);if(sc==='CO'||cfg.red==='CO')dotL(GAS.CO.A,'C',GAS.CO.col);
+  if(sc==='O2'||cfg.showO||cfg.air)dotL(0,'O','#2f6fb3');if(sc==='H2'||cfg.red==='H2')dotL(GAS.H2.A,'H',GAS.H2.col);if(sc==='CO'||cfg.red==='CO')dotL(GAS.CO.A,'C',GAS.CO.col);
   // stupnice na pravém okraji
   const xr=M.ml+M.W;
   if(sc){ctx.save();ctx.font='600 '+(sm?9.5:10.5)+'px '+FN;ctx.textAlign='left';ctx.textBaseline='middle';const Tk=TMAX+K0;
@@ -5770,14 +5875,20 @@ const EL=(()=>{const {R,K0,nf,sci,sup,p10,frame,path,stroke,clip,tag,rg,FN}=TY;
    for(const Tc of cands){const y=fn(Tc+K0);const px=M.X(Tc),py=M.Y(y)-10;if(py<M.mt+8||py>M.mt+M.H-8||px-w/2<x0+2||px+w/2>xr-2)continue;const b={x:px-w/2,y:py-h/2,w,h};if(boxes.some(c=>b.x<c.x+c.w&&c.x<b.x+b.w&&b.y<c.y+c.h&&c.y<b.y+b.h))continue;boxes.push(b);
     tag(ctx,t,px,py,{size:sm?10:11,w:bold?700:600,col,pad:3,bg:rg(TH.card,0.85)});return;}};
   if(cfg.sel){const ox=OXI[cfg.sel];place(ox.f,T=>G(ox,T),TH.accInk,true);}
-  if(cfg.red==='H2'||cfg.red==='CO')place(cfg.red==='H2'?'H₂O':'CO₂',T=>Gg(cfg.red,T,cfg.lr),GAS[cfg.red].col,true,[1800,1500,1200,2000,900,600,300]);
-  if(cfg.cLines||cfg.red==='C'){place('CO₂',T=>Gg('C2',T),gc('C2'),true,[150,350,1400,1800]);place('CO',T=>Gg('C1',T),gc('C1'),true,[1700,1500,1900,300]);}
-  if(cfg.gas){for(const k of ['H2','CO'])if(cfg.red!==k)place(k==='H2'?'H₂O':'CO₂',T=>Gg(k,T,0),GAS[k].col,false,[1900,1700,1500,1300]);}
-  for(const ox of OX)if(ox.id!==cfg.sel)place(ox.f,T=>G(ox,T),TH.soft,false);
-  // zlomy M a B
-  for(const ox of OX){const on=ox.id===cfg.sel;for(const s of ox.seg.slice(1)){const Tc=s.T0-K0;if(Tc>TMAX)continue;const q=M.P(Tc,G(ox,s.T0));if(q[1]<M.mt)continue;VW.dot0(ctx,q,on?4:2.6,on?TH.acc:oxCol);if(on)tag(ctx,s.k,q[0],q[1]+13,{size:10.5,pad:2,col:TH.accInk});}}
+  for(const id of hl.concat(redOx?[redOx]:[]))if(id!==cfg.sel){const ox=OXI[id];place(ox.f,T=>G(ox,T),HL,true);}
+  if(cfg.red==='H2'||cfg.red==='CO')place(cfg.red==='H2'?'H₂ → H₂O':'CO → CO₂',T=>Gg(cfg.red,T,cfg.lr),GAS[cfg.red].col,true,[1800,1500,1200,2000,900,600,300]);
+  if(cfg.cLines||cfg.red==='C'){place('C → CO₂',T=>Gg('C2',T),gc('C2'),true,[1400,1800,150,350]);place('C → CO',T=>Gg('C1',T),gc('C1'),true,[300,1200,1500,1900]);}
+  if(cfg.gas){for(const k of ['H2','CO'])if(cfg.red!==k)place(k==='H2'?'H₂ → H₂O':'CO → CO₂',T=>Gg(k,T,0),GAS[k].col,false,[1900,1700,1500,1300]);}
+  if(cfg.air)place('vzduch 0,21 atm',T=>R*T*Math.log(0.21)/1000,'#2f6fb3',false,[1900,1600,1300]);
+  for(const ox of OX)if(vis(ox)&&ox.id!==cfg.sel&&!hl.includes(ox.id)&&ox.id!==redOx)place(ox.f,T=>G(ox,T),TH.soft,false);
+  // zlomy: tečka = přeměna kovu, čtvereček = přeměna oxidu; T (tuhý stav) jen u zvýrazněné čáry
+  for(const ox of OX){if(!vis(ox))continue;const sel=ox.id===cfg.sel,on=sel||hl.includes(ox.id)||ox.id===redOx;const col=sel?TH.acc:(on?HL:oxCol);
+   for(const t of ox.tr){if(t.k==='T'&&!on)continue;const Tc=t.T-K0;if(Tc>TMAX)continue;const q=M.P(Tc,G(ox,t.T));if(q[1]<M.mt)continue;
+    if(t.w==='o'){const r=on?3.8:2.6;ctx.beginPath();ctx.rect(q[0]-r,q[1]-r,2*r,2*r);ctx.fillStyle=TH.card;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.stroke();}
+    else VW.dot0(ctx,q,on?(t.k==='T'?2.8:4):2.6,col);
+    if(on&&!(t.k==='T'&&ox.tr.some(u=>u!==t&&Math.abs(u.T-t.T)<45)))tag(ctx,t.k,q[0],q[1]+13,{size:10.5,pad:2,col:sel?TH.accInk:HL});}}
   M.x0px=x0;return M;}
- return {OX,OXI,G,GAS,Gg,Gc,Gred,feas,ivTxt,redRx,draw,TMAX,K0};})();
+ return {OX,OXI,G,segAt,GAS,Gg,Gc,Gred,feas,xs,ivTxt,redRx,draw,TMAX,K0,LEC,TB,r5,trTxt,cf};})();
 
 /* stupnice: hodnota na okraji pro přímku z bodu (0 K, y0) přes bod (T, y) */
 const elExit=(M,y0,Tk,y)=>{const Tm=EL.TMAX+TY.K0;const s=(y-y0)/Tk;let Te=Tm,ye=y0+s*Tm;if(ye<-1300){Te=(-1300-y0)/s;ye=-1300;}if(ye>0){Te=(0-y0)/s;ye=0;}return [Te-TY.K0,ye];};
@@ -5785,13 +5896,146 @@ const elExit=(M,y0,Tk,y)=>{const Tm=EL.TMAX+TY.K0;const s=(y-y0)/Tk;let Te=Tm,ye
 const elChips=(cur,list)=>'<div class="lmRow" data-r="ox">'+(list||EL.OX.map(o=>o.id)).map(id=>'<button type="button" class="pre'+(id===cur?' on':'')+'" data-ox="'+id+'" aria-pressed="'+(id===cur)+'">'+EL.OXI[id].f+'</button>').join('')+'</div>';
 const elChipsOn=(A,fn)=>{const bs=A.qa('[data-ox]');bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});fn(b.dataset.ox);}));};
 const elSetChip=(A,id)=>A.qa('[data-ox]').forEach(x=>{x.classList.toggle('on',x.dataset.ox===id);x.setAttribute('aria-pressed',x.dataset.ox===id?'true':'false');});
-const elNote='<p class="small">Data: tabulkové ΔH° a S° při 298 K, ΔH° a ΔS° považujeme za nezávislé na teplotě; zlomy M (tání) a B (var) kovu. Hodnoty jsou přibližné a od diagramu z přednášky se mohou lišit o desítky kJ nebo stupňů. U zkoušky čtěte z diagramu, který dostanete (bývá v kcal: 1 kcal = 4,184 kJ).</p>';
+const elNote='<p class="small">Data: NIST-JANAF a NBS, ΔG° = A + B·T po úsecích mezi fázovými přeměnami (tabulka je na stránce u Ellinghamových diagramů). Diagram z přednášky je starší a v kcal, průsečíky se od něj liší o desítky stupňů. U zkoušky čtěte z diagramu, který dostanete (1 kcal = 4,184 kJ).</p>';
+/* ===== Hlavní stránka: sekce „Ellinghamovy diagramy“ (#ell) ===== */
+const elYCO=(Tc,P)=>{const T=Tc+TY.K0;const K=Math.exp(-(EL.Gg('C1',T)-EL.Gg('C2',T))*1000/(TY.R*T))/(P||1);return (-K+Math.sqrt(K*K+4*K))/2;};
+const elRatio=lr=>lr===0?'1 : 1':(lr>0?TY.p10(lr)+' : 1':'1 : '+TY.p10(-lr));
+/* pravítko: přímka z bodu (0 K, y0) přes bod (T, y) až na okraj diagramu */
+const elRuler=(ctx,M,y0,Tc,y,col)=>{const Tk=Tc+TY.K0;const e=elExit(M,y0,Tk,y);const a=M.P(-273,y0),b=M.P(e[0],e[1]);
+ ctx.save();ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.setLineDash([2,3]);ctx.stroke();ctx.restore();VW.dot0(ctx,b,4.5,col,'#fff',1.5);return b;};
+const elTline=(ctx,M,Tc)=>{const x=M.X(Tc);ctx.save();ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,M.mt);ctx.lineTo(x,M.mt+M.H);ctx.strokeStyle=TY.rg(VW.TH.ink,0.45);ctx.lineWidth=1.2;ctx.stroke();ctx.restore();};
+const elCross=(ctx,M,o,xs,col)=>{for(const x of xs){const q=M.P(x,EL.G(o,x+TY.K0));VW.dot0(ctx,q,6.5,col||TY.ink(),VW.TH.card,2.4);TY.tag(ctx,'≈ '+TY.nf(EL.r5(x))+' °C',q[0],q[1]+(q[1]<M.mt+40?20:-18),{size:11.5});}};
+/* svislá šipka mezi čarou oxidu (g) a čarou redukujícího kovu (gr): Δ_rG° výměnné reakce */
+const elArrow=(ctx,M,Tc,g,gr)=>{const TH=VW.TH,HL=TH.dark?'#6aa9ef':'#2f6fb3';const a=M.P(Tc,g);
+ if(gr!=null){const b=M.P(Tc,gr);if(Math.abs(a[1]-b[1])>14){const d=[0,b[1]>a[1]?1:-1];ctx.save();ctx.beginPath();ctx.moveTo(a[0],a[1]+d[1]*7);ctx.lineTo(b[0],b[1]-d[1]*9);ctx.strokeStyle=TY.ink();ctx.lineWidth=2;ctx.stroke();ctx.restore();VW.arrowHead(ctx,[b[0],b[1]-d[1]*6],d,11,TY.ink());
+  const rt=a[0]>M.ml+M.W*0.72;TY.tag(ctx,'ΔG° = '+TY.nf(gr-g)+' kJ',a[0]+(rt?-10:10),(a[1]+b[1])/2,{align:rt?'right':'left',size:11.5});}
+  VW.dot0(ctx,b,5.5,'#fff',HL,2.6);}
+ VW.dot0(ctx,a,7,'#fff',TH.acc,3);};
+try{(()=>{const box=document.getElementById('elBox');if(!box||!window.ResizeObserver)return;
+ const $=id=>document.getElementById(id);const {R,K0,nf,sci,p10}=TY;
+ const S={mode:'st',sel:'NiO',me:'Al2O3',T:1000,lr:0,lec:false,kcal:false,air:false,touched:false};
+ const DEF={st:'NiO',H2:'Cr2O3',CO:'FeO',C:'SiO2',Me:'Cr2O3'};// výchozí oxid pro každý režim, dokud uživatel sám nevybere
+ const ME_LIST=['CaO','MgO','Al2O3','ZrO2','TiO2','SiO2','MnO','Cr2O3','ZnO','FeO','NiO','Cu2O'];
+ const chip=(id,txt,attr)=>'<button type="button" class="pre" '+attr+'="'+id+'" aria-pressed="false">'+txt+'</button>';
+ $('elOx').innerHTML=EL.OX.map(o=>chip(o.id,o.f,'data-ox')).join('');
+ $('elMe').innerHTML=ME_LIST.map(id=>chip(id,EL.OXI[id].me,'data-me')).join('');
+ const marks=()=>{$('elOx').querySelectorAll('[data-ox]').forEach(b=>{const on=b.dataset.ox===S.sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  $('elMe').querySelectorAll('[data-me]').forEach(b=>{const on=b.dataset.me===S.me;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  $('elMode').querySelectorAll('[data-v]').forEach(b=>{const on=b.dataset.v===S.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  for(const [id,k] of [['elLec','lec'],['elKcal','kcal'],['elAir','air']]){$(id).classList.toggle('on',S[k]);$(id).setAttribute('aria-pressed',S[k]?'true':'false');}};
+ let ready=false;// plátno kreslí hned při vytvoření, ale stav a funkce níž ještě nejsou definované
+ const cv=VW.canvas(box,o=>{if(!ready)return;const ctx=o.ctx;VW.theme(box);ctx.clearRect(0,0,o.w,o.h);try{draw(o,ctx);}catch(e){console.error(e);}});
+ cv.cv.setAttribute('aria-label','Ellinghamův diagram. Klepnutím na čáru vyberete oxid a teplotu, šipkami vlevo a vpravo měníte teplotu, nahoru a dolů oxid.');
+ let MAP=null;
+ const only=()=>S.lec?EL.LEC:null;
+ function draw(o,ctx){const TH=VW.TH,m=S.mode,ox=EL.OXI[S.sel],Tk=S.T+K0,unit=S.kcal?'kcal':'kJ';let M;
+  if(m==='st'){M=EL.draw(o,ctx,{sel:S.sel,unit,scale:'O2',gas:true,cLines:true,showO:true,air:S.air,only:only()});
+   if(S.air){const z=EL.xs(T=>EL.G(ox,T),T=>R*T*Math.log(0.21)/1000);elCross(ctx,M,ox,z,'#2f6fb3');}
+   const z0=EL.xs(T=>EL.G(ox,T),()=>0);elCross(ctx,M,ox,z0);
+   elTline(ctx,M,S.T);const g=EL.G(ox,Tk);
+   if(g<0&&g>-1300){const b=elRuler(ctx,M,0,S.T,g,'#2f6fb3');TY.tag(ctx,'p*(O₂) ≈ '+sci(Math.exp(g*1000/(R*Tk)))+' atm',b[0]-8,b[1]+(b[1]>M.mt+M.H-20?-14:14),{align:'right',size:11,col:'#2f6fb3'});VW.dot0(ctx,M.P(S.T,g),7,'#fff',TH.acc,3);}}
+  else if(m==='H2'||m==='CO'){const gs=EL.GAS[m];M=EL.draw(o,ctx,{sel:S.sel,unit,scale:m,red:m,lr:S.lr,only:only()});
+   elCross(ctx,M,ox,EL.feas(ox,m,S.lr).xs);elTline(ctx,M,S.T);const g=EL.G(ox,Tk);
+   if(g<0&&g>-1300){const b=elRuler(ctx,M,gs.A,S.T,g,gs.col);const need=(gs.A+gs.B*Tk-g)*1000/(2*R*Math.LN10*Tk);
+    TY.tag(ctx,gs.sc+' ≈ '+(need>-2.5&&need<2.5?nf(Math.pow(10,need),need<0?2:1):p10(Math.round(need))),b[0]-8,b[1]+(b[1]>M.mt+M.H-20?-14:14),{align:'right',size:11,col:gs.col});VW.dot0(ctx,M.P(S.T,g),7,'#fff',TH.acc,3);}}
+  else if(m==='C'){M=EL.draw(o,ctx,{sel:S.sel,unit,red:'C',cLines:true,only:only()});
+   const q0=M.P(EL.TB,EL.Gg('C2',EL.TB+K0));VW.dot0(ctx,q0,5.5,TY.ink(),TH.card,2);TY.tag(ctx,'Boudouard ≈ '+nf(EL.r5(EL.TB))+' °C',q0[0],q0[1]-16,{size:11});
+   elCross(ctx,M,ox,EL.feas(ox,'C',0).xs,TH.acc);elTline(ctx,M,S.T);const g=EL.G(ox,Tk);if(g<0&&g>-1300)VW.dot0(ctx,M.P(S.T,g),7,'#fff',TH.acc,3);}
+  else{const same=S.me===S.sel;M=EL.draw(o,ctx,{sel:S.sel,unit,red:same?null:S.me,only:only()});
+   if(!same)elCross(ctx,M,ox,EL.feas(ox,S.me,0).xs);elTline(ctx,M,S.T);
+   elArrow(ctx,M,S.T,EL.G(ox,Tk),same?null:EL.G(EL.OXI[S.me],Tk));}
+  MAP=M;}
+ const vis=()=>EL.OX.filter(o=>!S.lec||EL.LEC.includes(o.id)||o.id===S.sel||(S.mode==='Me'&&o.id===S.me));
+ const how={
+  st:['<b>Stálost:</b> čím níž čára leží, tím je oxid stálejší. Kov s nižší čarou redukuje oxid kovu s vyšší čarou.',
+   '<b>p*(O₂):</b> bod na čáře oxidu při dané teplotě spojte pravítkem s bodem <b>O</b> (0 K, ΔG° = 0) a prodlužte až na stupnici p*(O₂) vpravo. Nad tímto tlakem se kov oxiduje, pod ním se oxid rozkládá.',
+   '<b>Rozklad:</b> kde čára protne ΔG° = 0, rozkládá se oxid za p(O₂) = 1 atm. Na vzduchu (0,21 atm) je to průsečík s přímkou z bodu O ke značce 0,21 na stupnici (tlačítko „Vzduch“).',
+   '<b>Zlomy:</b> M tání, B var, T přeměna v tuhém stavu. Po tání nebo varu kovu čára zestrmí, po tání oxidu se naklání méně.'],
+  H2:['<b>Reakce:</b> napište ji na 1 mol O₂, např. 2/3 Cr₂O₃ + 2 H₂ → 4/3 Cr + 2 H₂O. Δ<sub>r</sub>G° = ΔG°(H₂O) − ΔG°(oxid).',
+   '<b>Poměr 1 : 1:</b> najděte průsečík čáry oxidu s čarou 2 H₂ + O₂ → 2 H₂O. Kde čára oxidu leží <b>nad</b> čárou H₂O, vodík oxid redukuje.',
+   '<b>Jiný poměr:</b> spojte bod <b>H</b> s hodnotou poměru na stupnici H₂/H₂O vpravo. Průsečík této přímky s čarou oxidu je teplota, od které redukce běží.',
+   '<b>Obráceně:</b> přímka z bodu H přes bod na čáře oxidu při dané teplotě ukáže na stupnici nejmenší potřebný poměr H₂/H₂O.'],
+  CO:['<b>Reakce:</b> např. FeO + CO → Fe + CO₂, na 1 mol O₂: 2 FeO + 2 CO → 2 Fe + 2 CO₂. Δ<sub>r</sub>G° = ΔG°(CO₂) − ΔG°(oxid).',
+   '<b>Poměr 1 : 1:</b> průsečík čáry oxidu s čarou 2 CO + O₂ → 2 CO₂. Kde čára oxidu leží nad ní, CO oxid redukuje.',
+   '<b>Jiný poměr:</b> spojte bod <b>C</b> s hodnotou na stupnici CO/CO₂. Průsečík s čarou oxidu je hraniční teplota.',
+   '<b>Pozor:</b> čára CO₂ stoupá strměji než většina čar oxidů, takže CO redukuje spíš za nižší teploty (např. FeO). Pod '+nf(EL.r5(EL.xs(T=>EL.Gg('H2',T),T=>EL.Gg('CO',T))[0]))+' °C je CO silnější redukovadlo než H₂, nad touto teplotou H₂.'],
+  C:['<b>Dvě čáry uhlíku:</b> C + O₂ → CO₂ je skoro vodorovná, 2 C + O₂ → 2 CO klesá. Protínají se asi při '+nf(EL.r5(EL.TB))+' °C (Boudouardova rovnováha, v přednášce 720 °C).',
+   '<b>Platí nižší z nich:</b> nad průsečíkem vzniká hlavně CO, pod ním CO₂.',
+   '<b>Teplota redukce:</b> průsečík čáry oxidu s nižší čarou uhlíku. Nad ním uhlík oxid redukuje.',
+   '<b>Leží-li průsečík nad '+nf(EL.r5(EL.TB))+' °C</b> (SiO₂, Cr₂O₃, ZnO…), běží MeO + C → Me + CO. Pod touto teplotou (NiO) může běžet i 2 MeO + C → 2 Me + CO₂.'],
+  Me:['<b>Pravidlo:</b> kov s nižší čarou redukuje oxid kovu s vyšší čarou (aluminotermie, kalciotermie, magnesiotermie).',
+   '<b>Δ<sub>r</sub>G° výměnné reakce</b> je svislá vzdálenost obou čar při dané teplotě: čára redukujícího kovu minus čára redukovaného oxidu.',
+   '<b>Průsečík čar:</b> zde se pořadí obrací. Například Mg redukuje Al₂O₃ jen pod asi '+nf(EL.r5(EL.xs(T=>EL.G(EL.OXI.MgO,T),T=>EL.G(EL.OXI.Al2O3,T))[0]))+' °C, nad ní Al redukuje MgO (Mg přitom vře a odchází jako pára).']};
+ const lrTxt=lr=>lr>=0?p10(lr):'10'+TY.sup(lr);
+ const upd=()=>{const m=S.mode,ox=EL.OXI[S.sel],Tk=S.T+K0,g=EL.G(ox,Tk);
+  $('elTv').textContent=nf(S.T)+' °C ('+nf(Tk)+' K)';$('elT').value=S.T;
+  $('elLrBox').hidden=!(m==='H2'||m==='CO');$('elMeRow').hidden=m!=='Me';
+  if(m==='H2'||m==='CO'){$('elLrN').textContent=EL.GAS[m].sc;$('elLrv').textContent=elRatio(S.lr);$('elLr').value=S.lr;}
+  const kc=v=>nf(v)+' kJ ('+nf(v/4.184)+' kcal)';let h='';
+  if(m==='st'){const p=Math.exp(g*1000/(R*Tk));const lower=EL.OX.filter(o=>o.id!==S.sel&&EL.G(o,Tk)<g).map(o=>o.me),higher=EL.OX.filter(o=>o.id!==S.sel&&EL.G(o,Tk)>g).map(o=>o.f);
+   const z0=EL.xs(T=>EL.G(ox,T),()=>0),za=EL.xs(T=>EL.G(ox,T),T=>R*T*Math.log(0.21)/1000);
+   h='<p><b>'+ox.rx+'</b></p><p>Při '+nf(S.T)+' °C: ΔG° = <b>'+kc(g)+'</b> na 1 mol O₂.</p>'+
+    (g<0?'<p>Rovnovážný tlak kyslíku p*(O₂) = e<sup>ΔG°/RT</sup> ≈ <b>'+sci(p)+' atm</b>. Při vyšším p(O₂) se '+ox.me+' oxiduje, při nižším se '+ox.f+' rozkládá.</p>':'<p class="warn">ΔG° &gt; 0: '+ox.f+' se za p(O₂) = 1 atm samovolně <b>rozkládá</b> na kov a kyslík.</p>')+
+    '<p class="small">'+(z0.length?'Rozklad za 1 atm O₂ od asi '+nf(EL.r5(z0[0]))+' °C'+(za.length?', na vzduchu od asi '+nf(EL.r5(za[0]))+' °C':'')+'. ':'Čára v rozsahu diagramu neprotne ΔG° = 0. ')+
+    (lower.length?ox.f+' redukují kovy s nižší čarou: '+lower.join(', ')+'. ':'Pod touto čarou už žádný kov není. ')+(higher.length?ox.me+' redukuje '+higher.join(', ')+'.':'')+'</p>'+
+    (ox.tr.length?'<p class="small">Zlomy: '+ox.tr.map(t=>t.k+' = '+EL.trTxt(ox,t)).join('; ')+'.</p>':'');}
+  else if(m==='H2'||m==='CO'){const gs=EL.GAS[m],gr=EL.Gg(m,Tk,S.lr);const f=EL.feas(ox,m,S.lr),it=EL.ivTxt(f.iv);const need=(gs.A+gs.B*Tk-g)*1000/(2*R*Math.LN10*Tk);
+   h='<p><b>'+EL.redRx(ox,m)+'</b></p><p>'+(it?'Při poměru '+gs.sc+' = '+lrTxt(S.lr)+' redukce běží <b>'+it+'</b>.':'<span class="warn">Při poměru '+gs.sc+' = '+lrTxt(S.lr)+' redukce <b>neběží</b> při žádné teplotě</span>: čára oxidu leží celá pod čárou '+(m==='H2'?'H₂O':'CO₂')+'.')+'</p>'+
+    '<p class="small">Při '+nf(S.T)+' °C: ΔG°('+ox.f+') = '+nf(g)+' kJ, ΔG('+(m==='H2'?'H₂O':'CO₂')+') = '+nf(gr)+' kJ, takže Δ<sub>r</sub>G = '+nf(gr-g)+' kJ na 1 mol O₂'+(gr-g<0?' &lt; 0, redukce běží.':' &gt; 0, redukce neběží.')+'</p>'+
+    '<p class="small">Při této teplotě je potřeba poměr '+gs.sc+' aspoň <b>'+(need>-2.5&&need<2.5?nf(Math.pow(10,need),need<0?2:1):p10(Math.ceil(need)))+'</b> (tečkovaná přímka z bodu '+gs.pt+').</p>';}
+  else if(m==='C'){const f=EL.feas(ox,'C',0),it=EL.ivTxt(f.iv);const g1=EL.Gg('C1',Tk),g2=EL.Gg('C2',Tk),k=g1<g2?'C1':'C2',gc=Math.min(g1,g2);
+   h='<p><b>'+ox.f+' + C</b>: '+(it?'uhlík redukuje '+ox.f+' <b>'+it+'</b>.':'v rozsahu diagramu uhlík '+ox.f+' neredukuje.')+'</p>'+
+    '<p class="small">Při '+nf(S.T)+' °C je nižší čára uhlíku '+(k==='C1'?'2 C + O₂ → 2 CO':'C + O₂ → CO₂')+', redukce by běžela jako <b>'+EL.redRx(ox,k)+'</b>: Δ<sub>r</sub>G = '+nf(gc-g)+' kJ na 1 mol O₂'+(gc-g<0?' &lt; 0, běží.':' &gt; 0, neběží.')+'</p>'+
+    '<p class="small">Plyn v rovnováze s uhlíkem při '+nf(S.T)+' °C a 1 atm: asi '+nf(100*elYCO(S.T,1))+' % CO a '+nf(100-100*elYCO(S.T,1))+' % CO₂.</p>';}
+  else{const r=EL.OXI[S.me];if(S.me===S.sel)h='<p>Vyberte jiný kov, než je kov oxidu.</p>';else{const gr=EL.G(r,Tk);const f=EL.feas(ox,S.me,0),it=EL.ivTxt(f.iv);
+   h='<p><b>'+EL.redRx(ox,S.me)+'</b></p><p>'+(it?r.me+' redukuje '+ox.f+' <b>'+it+'</b>.':'<span class="warn">'+r.me+' redukuje '+ox.f+' <b>při žádné teplotě</b></span> v rozsahu diagramu: čára '+r.f+' leží výš. Naopak '+ox.me+' redukuje '+r.f+'.')+'</p>'+
+    '<p class="small">Při '+nf(S.T)+' °C: Δ<sub>r</sub>G° = ΔG°('+r.f+') − ΔG°('+ox.f+') = '+nf(gr)+' − ('+nf(g)+') = <b>'+nf(gr-g)+' kJ</b> na 1 mol O₂'+(gr-g<0?' &lt; 0, redukce běží.':' &gt; 0, redukce neběží.')+'</p>';}}
+  $('elFind').innerHTML=h;$('elHow').innerHTML=how[m].map(t=>'<li>'+t+'</li>').join('');marks();cv.req();};
+ $('elMode').querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.v;if(!S.touched)S.sel=DEF[S.mode];if(S.mode==='Me'&&S.me===S.sel)S.me=S.sel==='Al2O3'?'CaO':'Al2O3';S.lr=0;upd();}));
+ $('elOx').querySelectorAll('[data-ox]').forEach(b=>b.addEventListener('click',()=>{S.sel=b.dataset.ox;S.touched=true;if(S.mode==='Me'&&S.me===S.sel)S.me=S.sel==='Al2O3'?'CaO':'Al2O3';upd();}));
+ $('elMe').querySelectorAll('[data-me]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.me;if(n===S.sel)S.sel=S.me;S.me=n;upd();}));
+ $('elLec').addEventListener('click',()=>{S.lec=!S.lec;upd();});$('elKcal').addEventListener('click',()=>{S.kcal=!S.kcal;upd();});$('elAir').addEventListener('click',()=>{S.air=!S.air;if(S.air&&S.mode!=='st')S.mode='st';upd();});
+ $('elT').addEventListener('input',e=>{S.T=+e.target.value;upd();});$('elLr').addEventListener('input',e=>{S.lr=+e.target.value;upd();});
+ // klepnutí: nejbližší čára oxidu vybere oxid, vodorovná poloha nastaví teplotu
+ let drag=false;const at=e=>{const r=cv.cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+ const setT=px=>{if(!MAP)return;const t=MAP.toXT(px[0],px[1])[0];S.T=Math.round(Math.max(0,Math.min(EL.TMAX,t))/5)*5;};
+ cv.cv.addEventListener('pointerdown',e=>{if(!MAP)return;const px=at(e);drag=true;try{cv.cv.setPointerCapture(e.pointerId);}catch(_){}setT(px);
+  const tol=e.pointerType==='touch'?22:13;let bd=tol,bi=null;for(const o of vis()){const py=MAP.Y(EL.G(o,S.T+K0));const d=Math.abs(py-px[1]);if(d<bd){bd=d;bi=o.id;}}
+  if(bi){if(S.mode==='Me'&&bi===S.me){}else{S.sel=bi;S.touched=true;if(S.mode==='Me'&&S.me===S.sel)S.me=S.sel==='Al2O3'?'CaO':'Al2O3';}}upd();e.preventDefault();});
+ cv.cv.addEventListener('pointermove',e=>{if(!drag)return;setT(at(e));upd();});
+ const stop=()=>{drag=false;};cv.cv.addEventListener('pointerup',stop);cv.cv.addEventListener('pointercancel',stop);
+ cv.cv.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'){S.T=Math.max(0,Math.min(EL.TMAX,S.T+(k==='ArrowRight'?1:-1)*(e.shiftKey?50:10)));upd();e.preventDefault();}
+  else if(k==='ArrowUp'||k==='ArrowDown'){const Tk=S.T+K0;const L=vis().slice().sort((a,b)=>EL.G(b,Tk)-EL.G(a,Tk));const i=L.findIndex(o=>o.id===S.sel);const j=Math.max(0,Math.min(L.length-1,i+(k==='ArrowDown'?1:-1)));if(L[j]){S.sel=L[j].id;if(S.mode==='Me'&&S.me===S.sel)S.me=S.sel==='Al2O3'?'CaO':'Al2O3';}upd();e.preventDefault();}});
+ new MutationObserver(()=>cv.req()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});window.addEventListener('fd-theme',()=>cv.req());
+ // tabulka dat
+ const SRC={J:'NIST-JANAF',N:'NBS (298 K) + c<sub>p</sub> Perry, kov a O₂ JANAF',N298:'NBS, jen 298 K'};
+ const tC=Tk=>nf(Math.round(Tk-K0));
+ $('elTab').tBodies[0].innerHTML=EL.OX.map(o=>{const rg=o.seg.map((s,i)=>{const a=i?tC(s.T0):'25',b=i<o.seg.length-1?tC(o.seg[i+1].T0):nf(EL.TMAX);return a+'–'+b+' °C';});
+  return '<tr><td>'+o.rx+'</td><td>'+rg.join('<br>')+'</td><td>'+o.seg.map(s=>nf(s.A,1)).join('<br>')+'</td><td>'+o.seg.map(s=>nf(s.B*1000,1)).join('<br>')+'</td><td>'+SRC[o.src]+'</td></tr>';}).join('')+
+  ['H2','CO','C2','C1'].map(k=>{const g=EL.GAS[k];return '<tr><td>'+g.rx+'</td><td>přímka, nejpřesnější 430–1530 °C</td><td>'+nf(g.A,1)+'</td><td>'+nf(g.B*1000,1)+'</td><td>NIST-JANAF</td></tr>';}).join('');
+ // přednáška vs. data
+ const xC=id=>EL.xs(T=>EL.G(EL.OXI[id],T),T=>EL.Gg('C1',T))[0],xC2=id=>EL.xs(T=>EL.G(EL.OXI[id],T),T=>EL.Gg('C2',T))[0];
+ $('elLecTab').tBodies[0].innerHTML=[
+  ['Boudouardova rovnováha: průsečík čar C → CO₂ a 2 C → 2 CO','720 °C',nf(EL.r5(EL.TB))+' °C'],
+  ['Plyn v rovnováze s uhlíkem pod 500 °C','téměř čistý CO₂','při 500 °C asi '+nf(100*elYCO(500,1))+' % CO'],
+  ['Plyn v rovnováze s uhlíkem nad 900 °C','téměř čistý CO','při 900 °C asi '+nf(100*elYCO(900,1))+' % CO'],
+  ['Průsečík NiO s čarou 2 C + O₂ → 2 CO','450 °C',nf(EL.r5(xC('NiO')))+' °C'],
+  ['Průsečík NiO s čarou C + O₂ → CO₂','250 °C',nf(EL.r5(xC2('NiO')))+' °C'],
+  ['SiO₂ + 2 C → Si + 2 CO běží','nad 1550 °C','nad '+nf(EL.r5(xC('SiO2')))+' °C']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+ // čísla v textu
+ const fill=(k,v)=>document.querySelectorAll('#ell [data-el="'+k+'"]').forEach(e=>{e.textContent=v;});
+ const c=(fa,fb)=>EL.xs(fa,fb)[0];const Gx=id=>T=>EL.G(EL.OXI[id],T);
+ fill('mgal',nf(EL.r5(c(Gx('MgO'),Gx('Al2O3'))))+' °C');fill('ag1',nf(EL.r5(c(Gx('Ag2O'),()=>0)))+' °C');fill('ag2',nf(EL.r5(c(Gx('Ag2O'),T=>R*T*Math.log(0.21)/1000)))+' °C');
+ for(const lr of [3,4,5])fill('cr'+lr,nf(EL.r5(EL.feas(EL.OXI.Cr2O3,'H2',lr).xs[0]))+' °C');
+ const dt=$('el-data');const openD=()=>{if(location.hash==='#el-data'&&dt)dt.open=true;};window.addEventListener('hashchange',openD);openD();
+ document.querySelectorAll('a[href="#el-data"]').forEach(a=>a.addEventListener('click',()=>{if(dt)dt.open=true;}));
+ ready=true;upd();})();}catch(err){console.error(err);}
 
 const TH_STEPS2=[
 /* ---------- 9. Richardsonův diagram ---------- */
 {id:'th-rich',ch:12,t:'Richardsonův diagram: stálost oxidů',mount(A){A.view('th');const V=A.V;const {R,K0,nf,sci,seg,segOn}=TY;
  let sel='NiO',T=1000,unit='kJ',showS=true;
- A.set(head(A)+'<p><b>Richardsonův (Ellinghamův) diagram</b> ukazuje standardní reakční Gibbsovu energii vzniku oxidů z prvků v závislosti na teplotě. Každá reakce je vztažená na <b>1 mol O₂</b>, aby se čáry daly přímo porovnat, např. 2 Ni + O₂ → 2 NiO nebo 4/3 Al + O₂ → 2/3 Al₂O₃.</p>'+
+ A.set(head(A)+'<p>Teď z diagramu vyčtete dvě věci: <b>jak stálý je oxid</b> ve srovnání s ostatními a <b>jaký tlak kyslíku</b> je nad ním v rovnováze. Obojí patří k teoretické otázce u zkoušky.</p>'+
  '<p class="eq">ΔG° = ΔH° − T·ΔS° &nbsp; (téměř přímka)</p>'+
  key('<ul><li><b>Čáry stoupají:</b> při oxidaci zaniká plynný O₂, ΔS° &lt; 0, a směrnice −ΔS° je kladná.</li><li><b>Čím níž čára leží, tím je oxid stálejší.</b> Kov s nižší čarou redukuje oxid kovu s čarou vyšší (např. Al redukuje Cr₂O₃: aluminotermie).</li><li><b>Zlomy:</b> M = tání a B = var kovu. Po varu kovu čára výrazně zestrmí, protože zaniká i plynný kov.</li><li>Kde čára protne ΔG° = 0, oxid se za standardního tlaku O₂ rozkládá (Ag₂O asi při 190 °C).</li><li><b>Stupnice p*(O₂)</b>: pro rovnováhu kov–oxid platí ΔG° = RT·ln p(O₂). Pro stálý tlak je to přímka z bodu <b>O</b> (0 K, ΔG = 0). Postup: bod na čáře oxidu při dané teplotě spojte pravítkem s bodem O a prodlužte na stupnici. Nad tímto tlakem se kov oxiduje, pod ním se oxid rozkládá.</li></ul>')+
  '<div class="lmRow"><span class="small">Oxid:</span></div>'+elChips(sel)+
@@ -5845,16 +6089,16 @@ const TH_STEPS2=[
  elChipsOn(A,id=>{sel=id;upd();});segOn(A,'[data-sg="red"]',v=>{red=v;upd();});segOn(A,'[data-sg="unit"]',v=>{unit=v;upd();});
  A.q('[data-r="lr"]').addEventListener('input',e=>{lr=+e.target.value;upd();});
  A.pick((z,type)=>{if(type==='up')return;T=Math.round(Math.max(0,Math.min(2200,z[0])));upd();});A.arrows(dx=>{T=Math.max(0,Math.min(2200,T+dx*10));upd();});
- const fC=EL.feas(EL.OXI.Cr2O3,'H2',4).xs[0],f6=EL.feas(EL.OXI.Cr2O3,'H2',6).xs[0],f2=EL.feas(EL.OXI.Cr2O3,'H2',2).xs[0];const r5=v=>nf(Math.round(v/5)*5);
+ const xHC=EL.xs(T=>EL.Gg('H2',T),T=>EL.Gg('CO',T))[0];const fC=EL.feas(EL.OXI.Cr2O3,'H2',4).xs[0],f6=EL.feas(EL.OXI.Cr2O3,'H2',6).xs[0],f2=EL.feas(EL.OXI.Cr2O3,'H2',2).xs[0];const r5=v=>nf(Math.round(v/5)*5);
  mcq(A,A.q('[data-r="mc1"]'),{opts:[{t:'asi od '+r5(fC)+' °C',ok:true},{t:'asi od '+r5(f6)+' °C',why:'To platí pro ještě sušší vodík, H₂/H₂O = 10⁶.'},{t:'asi od '+r5(f2)+' °C',why:'To je pro poměr 10², vlhčí vodík potřebuje vyšší teplotu.'},{t:'nikdy, vodík Cr₂O₃ neredukuje',why:'Při dostatečně velkém poměru H₂/H₂O redukce běží. Nastavte poměr 10⁴.'}],why:'Spojte bod H s hodnotou 10⁴ na stupnici H₂/H₂O; přímka protne čáru Cr₂O₃ asi při '+r5(fC)+' °C. Nad touto teplotou redukce běží.',solved:A.isDone(),onOk:()=>A.sub('a')});
- mcq(A,A.q('[data-r="mc2"]'),{opts:[{t:'CO, jeho čára leží pod čárou H₂O',ok:true},{t:'H₂, jeho čára leží pod čárou CO₂',why:'Pod asi 700 °C je níž čára 2 CO + O₂ → 2 CO₂. Nad touto teplotou je to naopak.'},{t:'obě stejně',why:'Čáry se protínají až kolem 700 °C.'}],why:'Silnější redukovadlo má nižší čáru. Čáry H₂O a CO₂ se protínají asi při 700 °C: pod touto teplotou je silnější CO, nad ní H₂.',solved:A.isDone(),onOk:()=>A.sub('b')});
+ mcq(A,A.q('[data-r="mc2"]'),{opts:[{t:'CO, jeho čára leží pod čárou H₂O',ok:true},{t:'H₂, jeho čára leží pod čárou CO₂',why:'Pod asi '+r5(xHC)+' °C je níž čára 2 CO + O₂ → 2 CO₂. Nad touto teplotou je to naopak.'},{t:'obě stejně',why:'Čáry se protínají až kolem '+r5(xHC)+' °C.'}],why:'Silnější redukovadlo má nižší čáru. Čáry H₂O a CO₂ se protínají asi při '+r5(xHC)+' °C: pod touto teplotou je silnější CO, nad ní H₂.',solved:A.isDone(),onOk:()=>A.sub('b')});
  upd();A.hint('Klepněte do diagramu');}},
 
 /* ---------- 11. Redukce uhlíkem a Boudouardova reakce ---------- */
 {id:'th-boud',ch:12,t:'Redukce uhlíkem a Boudouardova reakce',mount(A){A.view('th');const V=A.V;const {R,K0,nf,frame,axes,path,stroke,clip,tag,seg,segOn,rg}=TY;
  let view='el',sel='ZnO',T=1000,P=1,pt=null;
- const dGB=Tk=>(172.45-0.17581*Tk)*1000;const yCO=(Tc,P)=>{const K=Math.exp(-dGB(Tc+K0)/(R*(Tc+K0)))/P;return (-K+Math.sqrt(K*K+4*K))/2;};
- const Tb=172.45/0.17581-K0;
+ const dGB=Tk=>(EL.Gg('C1',Tk)-EL.Gg('C2',Tk))*1000;const yCO=(Tc,P)=>{const K=Math.exp(-dGB(Tc+K0)/(R*(Tc+K0)))/P;return (-K+Math.sqrt(K*K+4*K))/2;};
+ const Tb=EL.TB;
  A.set(head(A)+'<p>Uhlík může oxid redukovat dvěma reakcemi: MeO₂ + C → Me + CO₂, nebo MeO₂ + 2 C → Me + 2 CO. Která se uplatní, ukáže Richardsonův diagram. V soustavě jsou reakce:</p>'+
  '<table class="lmTable"><tr><td>(a)</td><td>C + O₂ → CO₂</td><td>čára téměř vodorovná: plynů neubývá, ΔS° ≈ 0</td></tr><tr><td>(b)</td><td>2 C + O₂ → 2 CO</td><td>čára klesá: plynu přibývá, ΔS° &gt; 0</td></tr><tr><td>(c)</td><td>C + CO₂ → 2 CO</td><td>Boudouardova reakce, (c) = (b) − (a)</td></tr></table>'+
  '<p>Průsečík (a) a (b) je podle přednášky při <b>720 °C</b> (s daty tady '+nf(Math.round(Tb/5)*5)+' °C). Tam je Boudouardova reakce ve standardní rovnováze: parciální tlaky CO i CO₂ jsou 1. Pod touto teplotou je stálejší CO₂, nad ní CO. V rovnováze s uhlíkem je pod 500 °C téměř čistý CO₂, nad 900 °C téměř čistý CO.</p>'+
@@ -6023,6 +6267,222 @@ const TH_STEPS2=[
  A.q('[data-r="new"]').addEventListener('click',start);start();A.hint('Klepnutím na téma se vrátíte k výkladu');}}
 ];
 insBefore('tahak',TH_STEPS.concat(TH_STEPS2));
+/* ===== Mód učení: kapitola „Ellinghamovy diagramy“ (nové kroky + přesunuté th-rich, th-red, th-boud) ===== */
+const elPick=(M,Tc,py,ids,tol)=>{let bd=tol||14,bi=null;for(const id of ids){const d=Math.abs(M.Y(EL.G(EL.OXI[id],Tc+TY.K0))-py);if(d<bd){bd=d;bi=id;}}return bi;};
+const elIds=()=>EL.OX.map(o=>o.id);
+const elLink='<p class="small">Celý diagram se všemi režimy je i na stránce: <a href="#ellinghamovy-diagramy" data-close>Ellinghamovy diagramy</a>.</p>';
+const elR5=v=>TY.nf(EL.r5(v))+' °C';
+const elX=(fa,fb)=>EL.xs(fa,fb)[0];
+const elGo=id=>T=>EL.G(EL.OXI[id],T);
+const elMeChips=(cur,list)=>'<div class="lmRow" data-r="me">'+list.map(id=>'<button type="button" class="pre'+(id===cur?' on':'')+'" data-me="'+id+'" aria-pressed="'+(id===cur)+'">'+EL.OXI[id].me+'</button>').join('')+'</div>';
+const elMeChipsOn=(A,fn)=>{const bs=A.qa('[data-me]');bs.forEach(b=>b.addEventListener('click',()=>{fn(b.dataset.me);}));};
+const elMeSet=(A,id)=>A.qa('[data-me]').forEach(x=>{x.classList.toggle('on',x.dataset.me===id);x.setAttribute('aria-pressed',x.dataset.me===id?'true':'false');});
+
+const EL_STEPS=[
+/* ---------- 1. Co je Ellinghamův diagram ---------- */
+{id:'el-uvod',ch:13,t:'Co je Ellinghamův diagram',mount(A){A.view('th');const V=A.V;const {K0,nf}=TY;
+ let sel='NiO',T=1000;
+ A.set(head(A)+'<p><b>Ellinghamův diagram</b> ukazuje standardní Gibbsovu energii vzniku oxidů z prvků v závislosti na teplotě. Každá reakce je přepočtená na <b>1 mol O₂</b>: 4 Ag + O₂ → 2 Ag₂O, 2 Ni + O₂ → 2 NiO, 4/3 Al + O₂ → 2/3 Al₂O₃.</p>'+
+ '<p>V přednášce se jmenuje <b>Richardsonův</b>: Richardson a Jeffes Ellinghamův diagram doplnili o stupnice p(O₂), H₂/H₂O a CO/CO₂. Jde o tentýž diagram.</p>'+
+ '<p class="eq">ΔG° = ΔH° − T·ΔS° = A + B·T</p>'+
+ '<p>ΔH° ani ΔS° se s teplotou skoro nemění, a tak je každá čára mezi fázovými přeměnami <b>přímka</b>. Prodloužená k 0 K protne osu v bodě <b>A ≈ ΔH°</b> a její sklon je <b>B = −ΔS°</b>. Vlevo je čárkovaně prodloužení vybrané čáry a trojúhelník sklonu.</p>'+
+ key('<ul><li>Osy: teplota a ΔG° v kJ (v přednášce kcal) <b>na 1 mol O₂</b>. Nula je nahoře, stálé oxidy dole.</li><li>Díky přepočtu na 1 mol O₂ je <b>rozdíl dvou čar</b> přímo ΔG° výměnné reakce, např. 4/3 Al + 2/3 Cr₂O₃ → 2/3 Al₂O₃ + 4/3 Cr.</li><li><b>Čím níž čára leží, tím je oxid stálejší.</b></li></ul>')+
+ '<div class="lmRow"><span class="small">Oxid:</span></div>'+elChips(sel)+
+ '<div class="lmLive" data-r="live"></div>'+elNote+elLink+
+ task(subs([['a','klepněte v diagramu na čáru Al₂O₃'],['b','proč 1 mol O₂'],['c','co je úsek a sklon']])+'<p style="margin-top:8px">Proč se všechny reakce v diagramu přepočítávají na 1 mol O₂?</p><div data-r="mc1"></div><p style="margin-top:8px">Úsek čáry prodloužené k 0 K a její sklon odpovídají:</p><div data-r="mc2"></div>'));
+ V.th=(o,ctx)=>{const TH=VW.TH;const M=EL.draw(o,ctx,{sel,unit:'kJ'});const ox=EL.OXI[sel],Tk=T+K0,s=EL.segAt(ox,Tk),g=EL.G(ox,Tk);
+  TY.clip(ctx,M,M.ml);TY.path(ctx,M,[[-273,s.A],[T,g]]);TY.stroke(ctx,TH.acc,1.8,[5,5],0.9);ctx.restore();
+  const qa=M.P(-273,s.A);VW.dot0(ctx,qa,5.5,TH.acc,'#fff',1.8);TY.tag(ctx,'A = '+nf(s.A)+' kJ',qa[0]+10,qa[1]+(qa[1]>M.mt+M.H-24?-14:14),{align:'left',size:11,col:TH.accInk});
+  const T1=Math.max(s.T0-K0,T-400),g1=EL.G(ox,T1+K0);if(T-T1>=100){const p1=M.P(T1,g1),p2=M.P(T,g1),p3=M.P(T,g);ctx.save();ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.strokeStyle=TY.ink();ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+   TY.tag(ctx,'ΔT = '+nf(T-T1)+' K',(p1[0]+p2[0])/2,p1[1]+13,{size:10.5});TY.tag(ctx,'B = '+nf(s.B*1000,1)+' J/K',p2[0]+8,(p2[1]+p3[1])/2,{align:'left',size:10.5});}
+  VW.dot0(ctx,M.P(T,g),7,'#fff',TH.acc,3);};
+ const upd=()=>{const ox=EL.OXI[sel],Tk=T+K0,s=EL.segAt(ox,Tk),g=EL.G(ox,Tk);
+  A.q('[data-r="live"]').innerHTML='<p><b>'+ox.rx+'</b></p><p>Při '+nf(T)+' °C platí ΔG° = '+nf(s.A,1)+' + '+nf(s.B,4)+'·T kJ (T v kelvinech), tedy ΔG° = <b>'+nf(g)+' kJ</b> na 1 mol O₂. Úsek A ≈ ΔH° ≈ '+nf(s.A)+' kJ, sklon B = −ΔS°, takže ΔS° ≈ '+nf(-s.B*1000)+' J/K.</p>';A.draw();};
+ elChipsOn(A,id=>{sel=id;upd();});
+ A.pick((z,type,px)=>{if(type==='up')return;const M=A.map();if(!M)return;T=Math.round(Math.max(0,Math.min(2200,z[0])));if(type==='down'){const bi=elPick(M,T,px[1],elIds());if(bi){sel=bi;elSetChip(A,sel);if(bi==='Al2O3')A.sub('a');}}upd();});
+ A.arrows(dx=>{T=Math.max(0,Math.min(2200,T+dx*10));upd();});
+ mcq(A,A.q('[data-r="mc1"]'),{opts:[{t:'Aby se čáry daly porovnat a jejich rozdíl byl ΔG° výměnné reakce',ok:true},{t:'Protože všechny oxidy obsahují jeden atom kyslíku',why:'Neobsahují: Al₂O₃ má tři, SiO₂ dva. Právě proto se přepočítává.'},{t:'Aby čáry byly přímky',why:'Přímky jsou proto, že ΔH° a ΔS° se s teplotou skoro nemění.'},{t:'Protože kyslík je ve vzduchu',why:'S tím přepočet nesouvisí.'}],why:'Když obě reakce spotřebují stejně kyslíku (1 mol O₂), jejich rozdíl O₂ neobsahuje: je to reakce kovu s oxidem jiného kovu.',solved:A.isDone(),onOk:()=>A.sub('b')});
+ mcq(A,A.q('[data-r="mc2"]'),{opts:[{t:'úsek ≈ ΔH°, sklon = −ΔS°',ok:true},{t:'úsek = ΔS°, sklon = ΔH°',why:'ΔG° = ΔH° − T·ΔS°: člen bez T je ΔH°, u T stojí −ΔS°.'},{t:'úsek = ΔG° při 25 °C, sklon = Δc<sub>p</sub>',why:'Prodloužení vede k 0 K, ne k 25 °C, a sklon je −ΔS°.'}],why:'ΔG° = ΔH° − T·ΔS° je přímka s úsekem ΔH° a směrnicí −ΔS°. Vznik oxidu má ΔS° &lt; 0, proto čára stoupá.',solved:A.isDone(),onOk:()=>A.sub('c')});
+ upd();A.hint('Klepněte na čáru');}},
+
+/* ---------- 2. Sklon čar ---------- */
+{id:'el-sklon',ch:13,t:'Proč čáry stoupají a čára CO klesá',mount(A){A.view('th');const V=A.V;const {K0,nf}=TY;
+ let cur='me',meId='NiO';
+ const L={me:{t:()=>EL.OXI[meId].rx,dn:'−1',fn:T=>EL.G(EL.OXI[meId],T),why:'zaniká 1 mol plynného O₂ a vzniká pevný oxid'},
+  C2:{t:()=>'C + O₂ → CO₂',dn:'0',fn:T=>EL.Gg('C2',T),why:'1 mol plynu vstupuje a 1 mol vystupuje'},
+  C1:{t:()=>'2 C + O₂ → 2 CO',dn:'+1',fn:T=>EL.Gg('C1',T),why:'z 1 molu O₂ vzniknou 2 moly CO'},
+  CO:{t:()=>'2 CO + O₂ → 2 CO₂',dn:'−1',fn:T=>EL.Gg('CO',T),why:'ze 3 molů plynu vzniknou 2'},
+  H2:{t:()=>'2 H₂ + O₂ → 2 H₂O(g)',dn:'−1',fn:T=>EL.Gg('H2',T),why:'ze 3 molů plynu vzniknou 2'}};
+ A.set(head(A)+'<p>Sklon čáry je −ΔS°. Entropie plynu je mnohem větší než entropie pevné látky, a tak o znaménku ΔS° rozhoduje hlavně <b>změna počtu molů plynu</b> Δn(g):</p>'+
+ '<table class="lmTable"><tr><td>2 Me + O₂ → 2 MeO</td><td>Δn(g) = −1, ΔS° ≈ −130 až −220 J/K, čára <b>stoupá</b></td></tr><tr><td>C + O₂ → CO₂</td><td>Δn(g) = 0, ΔS° ≈ 0, čára je <b>vodorovná</b></td></tr><tr><td>2 C + O₂ → 2 CO</td><td>Δn(g) = +1, ΔS° &gt; 0, čára <b>klesá</b></td></tr><tr><td>2 CO + O₂ → 2 CO₂, 2 H₂ + O₂ → 2 H₂O</td><td>Δn(g) = −1, čáry stoupají</td></tr></table>'+
+ key('<ul><li>Čáry kovů stoupají skoro rovnoběžně: oxidy jsou s rostoucí teplotou méně stálé.</li><li>Čára 2 C + O₂ → 2 CO klesá, takže <b>uhlík za dost vysoké teploty redukuje téměř všechny oxidy</b>.</li><li>Kde se čáry C → CO₂ a C → CO protnou (podle přednášky 720 °C), mění se, zda vzniká hlavně CO₂, nebo CO.</li></ul>')+
+ '<div class="lmRow">'+TY.seg('Reakce',[['me','kov → oxid'],['C2','C → CO₂'],['C1','C → CO'],['CO','CO → CO₂'],['H2','H₂ → H₂O']],cur,'ln')+'</div>'+
+ '<div class="lmLive" data-r="live"></div>'+
+ task(subs([['a','která čára klesá'],['b','sklon čar kovů'],['c','co z toho plyne']])+'<p style="margin-top:8px">Která čára s teplotou klesá?</p><div data-r="mc1"></div><p style="margin-top:8px">Čáry vzniku oxidů kovů stoupají hlavně proto, že:</p><div data-r="mc2"></div><p style="margin-top:8px">Co plyne z klesající čáry 2 C + O₂ → 2 CO?</p><div data-r="mc3"></div>'));
+ const sl=k=>{const f=L[k].fn;return (f(1500+K0)-f(500+K0))/1000;};
+ V.th=(o,ctx)=>{const TH=VW.TH;const M=EL.draw(o,ctx,{sel:cur==='me'?meId:null,unit:'kJ',gas:true,cLines:true});const f=L[cur].fn;
+  if(cur!=='me'){TY.clip(ctx,M,M.ml);const pts=[];for(let t=0;t<=2200;t+=20)pts.push([t,f(t+K0)]);TY.path(ctx,M,pts);TY.stroke(ctx,TH.acc,3.6);ctx.restore();}
+  const p1=M.P(500,f(500+K0)),p2=M.P(1500,f(500+K0)),p3=M.P(1500,f(1500+K0));ctx.save();ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.strokeStyle=TY.ink();ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.stroke();ctx.restore();
+  TY.tag(ctx,'ΔS° ≈ '+nf(-sl(cur)*1000)+' J/K',p2[0]+(p2[0]>M.ml+M.W*0.7?-8:8),(p2[1]+p3[1])/2+(Math.abs(p2[1]-p3[1])<20?-16:0),{align:p2[0]>M.ml+M.W*0.7?'right':'left',size:11});};
+ const upd=()=>{const x=L[cur];A.q('[data-r="live"]').innerHTML='<p><b>'+x.t()+'</b>: Δn(g) = '+x.dn+', protože '+x.why+'. Mezi 500 a 1500 °C je ΔS° ≈ <b>'+nf(-sl(cur)*1000)+' J/K</b>, čára '+(sl(cur)>0.02?'stoupá.':(sl(cur)<-0.02?'klesá.':'je skoro vodorovná.'))+'</p>';A.draw();};
+ TY.segOn(A,'[data-sg="ln"]',v=>{cur=v;upd();});
+ A.pick((z,type,px)=>{if(type!=='down')return;const M=A.map();if(!M)return;const Tc=Math.max(0,Math.min(2200,z[0]));let bd=14,bk=null;for(const k of ['C2','C1','CO','H2']){const d=Math.abs(M.Y(L[k].fn(Tc+K0))-px[1]);if(d<bd){bd=d;bk=k;}}
+  const bi=elPick(M,Tc,px[1],elIds(),bd);if(bi){cur='me';meId=bi;}else if(bk)cur=bk;else return;A.qa('[data-sg="ln"] [data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===cur);b.setAttribute('aria-pressed',b.dataset.v===cur?'true':'false');});upd();});
+ mcq(A,A.q('[data-r="mc1"]'),{opts:[{t:'2 C + O₂ → 2 CO',ok:true},{t:'C + O₂ → CO₂',why:'Ta je skoro vodorovná: 1 mol plynu vstupuje, 1 mol vystupuje.'},{t:'2 CO + O₂ → 2 CO₂',why:'Ta stoupá: ze 3 molů plynu vzniknou 2.'},{t:'4/3 Al + O₂ → 2/3 Al₂O₃',why:'Čáry kovů stoupají, ubývá plynný O₂.'}],why:'Plynu přibývá (Δn = +1), ΔS° &gt; 0, a sklon −ΔS° je záporný.',solved:A.isDone(),onOk:()=>A.sub('a')});
+ mcq(A,A.q('[data-r="mc2"]'),{opts:[{t:'zaniká 1 mol plynného O₂, ΔS° &lt; 0',ok:true},{t:'ΔH° s teplotou roste',why:'ΔH° je skoro stálé, sklon dává entropie.'},{t:'kov taje',why:'Tání způsobí jen zlom, čára stoupá i bez něj.'},{t:'oxid má větší entropii než kov',why:'Rozhoduje zánik plynného O₂, entropie pevných látek jsou malé.'}],why:'Sklon je −ΔS° ≈ +130 až +220 J/K, takže ΔG° s teplotou roste a oxidy jsou za vysoké teploty méně stálé.',solved:A.isDone(),onOk:()=>A.sub('b')});
+ mcq(A,A.q('[data-r="mc3"]'),{opts:[{t:'Za dost vysoké teploty uhlík redukuje téměř všechny oxidy',ok:true},{t:'CO je za vysoké teploty méně stálý',why:'Naopak, čára klesá, takže CO je s teplotou stálejší.'},{t:'Uhlík redukuje oxidy hlavně za nízké teploty',why:'Za nízké teploty leží čára CO vysoko a redukuje jen málo stálé oxidy.'}],why:'Klesající čára CO dřív nebo později protne stoupající čáry oxidů. Nad průsečíkem uhlík oxid redukuje.',solved:A.isDone(),onOk:()=>A.sub('c')});
+ upd();A.hint('Klepněte na čáru');}},
+
+/* ---------- 3. Zlomy ---------- */
+{id:'el-zlomy',ch:13,t:'Zlomy na čarách: tání a var',mount(A){A.view('th');const V=A.V;const {K0,nf}=TY;
+ const LIST=['Cu2O','FeO','ZnO','Al2O3','MgO','CaO'];let sel='ZnO',hit=null;
+ const tCu=EL.OXI.Cu2O.tr.find(t=>t.w==='o'&&t.k==='M');
+ A.set(head(A)+'<p>Čára je přímka jen mezi fázovými přeměnami. Když některá látka taje nebo vře, změní se ΔS° reakce a čára se zlomí. V přednášce se zlomy značí <b>M</b> (tání), <b>B</b> (var) a <b>T</b> (přeměna v tuhém stavu). V diagramu vlevo je tečka přeměna kovu, čtvereček přeměna oxidu.</p>'+
+ key('<ul><li><b>Kov</b> je výchozí látka. Když taje nebo vře, jeho entropie vzroste o ΔH/T, ΔS° reakce se zmenší a čára <b>zestrmí</b>. Po varu výrazně, protože reakcí zaniká i plynný kov (Zn 907 °C, Mg 1093 °C, Ca 1500 °C).</li><li><b>Oxid</b> je produkt. Když taje, ΔS° reakce se zvětší a čára se <b>naklání méně</b> (Cu₂O, Al₂O₃).</li><li>Strmější čára po varu kovu může protnout jinou čáru: proto Mg redukuje Al₂O₃ jen do asi '+elR5(elX(elGo('MgO'),elGo('Al2O3')))+'.</li></ul>')+
+ '<div class="lmLive" data-r="live"></div>'+
+ task(subs([['a','klepněte na zlom B na čáře ZnO'],['b','var kovu'],['c','zlom na čáře Cu₂O']])+'<p style="margin-top:8px">Jak se změní sklon čáry, když kov vře?</p><div data-r="mc1"></div><p style="margin-top:8px">Na čáře Cu₂O je při asi '+elR5(tCu.T-K0)+' zlom, za kterým čára stoupá pomaleji. Co se tam děje?</p><div data-r="mc2"></div>'));
+ V.th=(o,ctx)=>{const TH=VW.TH;const M=EL.draw(o,ctx,{sel,unit:'kJ',only:LIST});
+  if(hit){const ox=EL.OXI[sel];const q=M.P(hit.T-K0,EL.G(ox,hit.T));ctx.beginPath();ctx.arc(q[0],q[1],12,0,Math.PI*2);ctx.strokeStyle=TH.acc;ctx.lineWidth=2.4;ctx.stroke();
+   const b0=EL.segAt(ox,hit.T-12).B,b1=EL.segAt(ox,hit.T+12).B;TY.tag(ctx,nf(b0*1000)+' → '+nf(b1*1000)+' J/K',q[0]+(q[0]>M.ml+M.W*0.7?-16:16),q[1]-18,{align:q[0]>M.ml+M.W*0.7?'right':'left',size:11});}};
+ const upd=()=>{const ox=EL.OXI[sel];const L=A.q('[data-r="live"]');
+  if(hit){const b0=EL.segAt(ox,hit.T-12).B,b1=EL.segAt(ox,hit.T+12).B;
+   L.innerHTML='<p><b>'+hit.k+': '+EL.trTxt(ox,hit)+'</b> (ΔH = '+nf(hit.h,1)+' kJ/mol). Sklon čáry '+ox.f+' se mění z '+nf(b0*1000)+' na '+nf(b1*1000)+' J/K: čára '+(b1>b0?'zestrmí.':'se naklání méně.')+'</p><p class="small">'+(hit.w==='k'?'Kov je výchozí látka: jeho entropie vzroste, ΔS° reakce se zmenší.':'Oxid je produkt: jeho entropie vzroste, ΔS° reakce se zvětší.')+'</p>';}
+  else L.innerHTML='<p class="small">Klepněte na tečku nebo čtvereček na některé čáře. Zlomy '+ox.f+': '+(ox.tr.map(t=>t.k+' = '+EL.trTxt(ox,t)).join('; ')||'žádné')+'.</p>';A.draw();};
+ A.pick((z,type,px)=>{if(type!=='down')return;const M=A.map();if(!M)return;let bd=18,bo=null,bt=null;
+  for(const id of LIST){const ox=EL.OXI[id];for(const t of ox.tr){if(t.k==='T'&&id!==sel)continue;const q=M.P(t.T-K0,EL.G(ox,t.T));const d=Math.hypot(q[0]-px[0],q[1]-px[1]);if(d<bd){bd=d;bo=id;bt=t;}}}
+  if(bt){sel=bo;hit=bt;if(bo==='ZnO'&&bt.k==='B')A.sub('a');}else{const bi=elPick(M,Math.max(0,Math.min(2200,z[0])),px[1],LIST);if(bi){sel=bi;hit=null;}}upd();});
+ mcq(A,A.q('[data-r="mc1"]'),{opts:[{t:'Zvětší se, čára zestrmí',ok:true},{t:'Zmenší se, čára zplochá',why:'To se stane, když taje oxid (produkt).'},{t:'Nezmění se',why:'Při varu se entropie kovu skokem zvýší o ΔH/T, ve sklonu se to projeví.'}],why:'Po varu reakcí zaniká plynný kov i plynný O₂, ΔS° je zápornější a sklon −ΔS° větší.',solved:A.isDone(),onOk:()=>A.sub('b')});
+ mcq(A,A.q('[data-r="mc2"]'),{opts:[{t:'taje oxid Cu₂O',ok:true},{t:'taje měď',why:'Měď taje při 1085 °C a čára po tom zestrmí, ne zplochá.'},{t:'vře měď',why:'Měď vře až kolem 2560 °C, mimo diagram.'}],why:'Tání produktu zvětší ΔS° reakce, takže sklon −ΔS° se zmenší.',solved:A.isDone(),onOk:()=>A.sub('c')});
+ upd();A.hint('Klepněte na zlom');}},
+
+/* ---------- 5. Redukce kovem ---------- */
+{id:'el-kov',ch:13,t:'Redukce kovem: aluminotermie',mount(A){A.view('th');const V=A.V;const {K0,nf}=TY;
+ let sel='Cr2O3',me='Al2O3',T=1000;const MEL=['CaO','MgO','Al2O3','ZrO2','TiO2','SiO2','MnO','Cr2O3','ZnO','FeO','NiO','Cu2O'];
+ const gAC=EL.G(EL.OXI.Al2O3,1000+K0)-EL.G(EL.OXI.Cr2O3,1000+K0),xMA=elX(elGo('MgO'),elGo('Al2O3'));
+ A.set(head(A)+'<p><b>Kov s nižší čarou redukuje oxid kovu s vyšší čarou.</b> Výměnná reakce je rozdíl dvou reakcí z diagramu, například</p>'+
+ '<p class="eq" style="font-size:17px">4/3 Al + 2/3 Cr₂O₃ → 2/3 Al₂O₃ + 4/3 Cr &nbsp; (a)<br>= (4/3 Al + O₂ → 2/3 Al₂O₃) − (4/3 Cr + O₂ → 2/3 Cr₂O₃)</p>'+
+ '<p>Proto Δ<sub>a</sub>G° = ΔG°(Al₂O₃) − ΔG°(Cr₂O₃), v diagramu <b>svislá vzdálenost obou čar</b> (šipka). Kde se čáry protnou, je Δ<sub>a</sub>G° = 0 a nad průsečíkem se pořadí obrátí.</p>'+
+ key('<ul><li><b>Aluminotermie</b>: Al redukuje Cr₂O₃, MnO i oxidy železa. <b>Kalciotermie a magnesiotermie</b>: Ca a Mg redukují i velmi stálé oxidy (TiO₂, ZrO₂).</li><li><b>Dezoxidace oceli</b>: Si, Mn a Al mají čáry pod FeO, a tak odeberou kyslík rozpuštěný v železe.</li><li>Průsečík obrací pořadí: Mg redukuje Al₂O₃ jen pod asi '+elR5(xMA)+', nad touto teplotou Al redukuje MgO.</li></ul>')+
+ '<div class="lmRow"><span class="small">Redukovaný oxid:</span></div>'+elChips(sel)+'<div class="lmRow"><span class="small">Redukuje kov:</span></div>'+elMeChips(me,MEL)+
+ '<div class="lmLive" data-r="live"></div>'+
+ task(subs([['a','kov pro Cr₂O₃'],['b','Δ<sub>r</sub>G° aluminotermie'],['c','hliník a MgO']])+'<p style="margin-top:8px">Který kov redukuje Cr₂O₃ při 1000 °C?</p><div data-r="mc1"></div><p style="margin-top:8px">Kolik je Δ<sub>r</sub>G° reakce 4/3 Al + 2/3 Cr₂O₃ → 2/3 Al₂O₃ + 4/3 Cr při 1000 °C?</p><div data-r="mc2"></div><p style="margin-top:8px">Nad kterou teplotou redukuje hliník MgO?</p><div data-r="mc3"></div>'));
+ V.th=(o,ctx)=>{const same=me===sel;const M=EL.draw(o,ctx,{sel,unit:'kJ',red:same?null:me});const ox=EL.OXI[sel],Tk=T+K0;
+  if(!same)elCross(ctx,M,ox,EL.feas(ox,me,0).xs);elTline(ctx,M,T);elArrow(ctx,M,T,EL.G(ox,Tk),same?null:EL.G(EL.OXI[me],Tk));};
+ const upd=()=>{const ox=EL.OXI[sel],r=EL.OXI[me],Tk=T+K0;const L=A.q('[data-r="live"]');if(me===sel){L.innerHTML='<p class="small">Vyberte jiný kov, než je kov oxidu.</p>';A.draw();return;}
+  const g=EL.G(ox,Tk),gr=EL.G(r,Tk),it=EL.ivTxt(EL.feas(ox,me,0).iv);
+  L.innerHTML='<p><b>'+EL.redRx(ox,me)+'</b></p><p>'+(it?r.me+' redukuje '+ox.f+' <b>'+it+'</b>.':r.me+' redukuje '+ox.f+' <b>při žádné teplotě</b> v rozsahu diagramu: čára '+r.f+' leží výš.')+'</p><p class="small">Při '+nf(T)+' °C: Δ<sub>r</sub>G° = '+nf(gr)+' − ('+nf(g)+') = <b>'+nf(gr-g)+' kJ</b> na 1 mol O₂'+(gr-g<0?' &lt; 0, redukce běží.':' &gt; 0, redukce neběží.')+'</p>';A.draw();};
+ elChipsOn(A,id=>{sel=id;upd();});elMeChipsOn(A,id=>{if(id===sel)sel=me;me=id;elSetChip(A,sel);elMeSet(A,me);upd();});
+ A.pick((z,type,px)=>{if(type==='up')return;const M=A.map();if(!M)return;T=Math.round(Math.max(0,Math.min(2200,z[0])));if(type==='down'){const bi=elPick(M,T,px[1],elIds());if(bi&&bi!==me){sel=bi;elSetChip(A,sel);}}upd();});
+ A.arrows(dx=>{T=Math.max(0,Math.min(2200,T+dx*10));upd();});
+ mcq(A,A.q('[data-r="mc1"]'),{opts:[{t:'hliník',ok:true},{t:'železo',why:'Čára FeO leží nad Cr₂O₃: FeO je méně stálý, železo Cr₂O₃ neredukuje.'},{t:'nikl',why:'Čára NiO leží vysoko nad Cr₂O₃.'},{t:'zinek',why:'Čára ZnO leží nad Cr₂O₃.'}],why:'Čára Al₂O₃ leží hluboko pod Cr₂O₃. To je aluminotermická výroba chromu.',solved:A.isDone(),onOk:()=>A.sub('a')});
+ mcq(A,A.q('[data-r="mc2"]'),{opts:[{t:'asi '+nf(Math.round(gAC/10)*10)+' kJ',ok:true},{t:'asi +'+nf(Math.round(-gAC/10)*10)+' kJ',why:'Pozor na znaménko: Al₂O₃ je stálejší, reakce běží, ΔG° &lt; 0.'},{t:'asi '+nf(Math.round(EL.G(EL.OXI.Al2O3,1000+K0)/10)*10)+' kJ',why:'To je jen čára Al₂O₃. Potřebujete rozdíl dvou čar.'},{t:'asi '+nf(Math.round(EL.G(EL.OXI.Cr2O3,1000+K0)/10)*10)+' kJ',why:'To je jen čára Cr₂O₃.'}],why:'ΔG°(Al₂O₃) − ΔG°(Cr₂O₃) při 1000 °C ≈ '+nf(gAC)+' kJ na 1 mol O₂.',solved:A.isDone(),onOk:()=>A.sub('b')});
+ mcq(A,A.q('[data-r="mc3"]'),{opts:[{t:'asi '+elR5(xMA),ok:true},{t:'asi 1090 °C',why:'To je var hořčíku (zlom B na čáře MgO). Čáry se protnou až výš.'},{t:'asi 650 °C',why:'To je tání hořčíku (zlom M).'},{t:'nikdy, MgO je vždy stálejší',why:'Po varu hořčíku čára MgO prudce stoupá a čáru Al₂O₃ protne.'}],why:'Nad průsečíkem leží čára MgO nad čárou Al₂O₃, takže hliník MgO redukuje (hořčík odchází jako pára).',solved:A.isDone(),onOk:()=>A.sub('c')});
+ upd();A.hint('Klepněte do diagramu');}},
+
+/* ---------- 8. Cvičení s pravítkem ---------- */
+{id:'el-pravitko',ch:13,t:'Cvičení: pravítko a stupnice',mount(A){A.view('th');const V=A.V;const {R,K0,nf,sci,p10}=TY;const LN10=Math.LN10,TE=EL.TMAX+K0;
+ const POOL=[];
+ for(const k of ['H2','CO'])for(const o of EL.OX)for(let lr=0;lr<=6;lr++){const f=EL.feas(o,k,lr);const g=EL.GAS[k];const yv=g.A+g.B*TE-2*R*LN10*lr*TE/1000;
+  if(yv>-1290&&f.xs.length===1&&f.iv.length===1&&f.iv[0][1]>=EL.TMAX-1&&f.xs[0]>=300&&f.xs[0]<=1850)POOL.push({ty:'red',k,id:o.id,lr,x:f.xs[0]});}
+ for(const id of ['Cu2O','NiO','FeO','ZnO','Cr2O3','MnO','SiO2','TiO2'])for(const Tc of [600,800,1000,1200,1400]){const o=EL.OXI[id],Tk=Tc+K0,g=EL.G(o,Tk);if(g>=0)continue;const ye=g*TE/Tk;const lp=g*1000/(R*Tk*LN10);if(ye<-1290||lp<-26)continue;POOL.push({ty:'po2',id,Tc,lp});}
+ let cur=null,ph=1,last=null,ok=0,clickP=null;const NEED=3;
+ A.set(head(A)+'<p>U zkoušky dostanete diagram na papíře a pravítko. Tady si postup vyzkoušíte klepáním. Dva typy úloh:</p>'+
+ '<ul><li><b>Redukce při poměru plynů:</b> pravítko přiložte k bodu <b>H</b> (nebo <b>C</b>) a k hodnotě poměru na stupnici H₂/H₂O (CO/CO₂) vpravo. Kde pravítko protne čáru oxidu, je hraniční teplota.</li><li><b>Tlak kyslíku nad oxidem:</b> pravítko přiložte k bodu <b>O</b> a k bodu na čáře oxidu při dané teplotě a prodlužte ho na stupnici p*(O₂).</li></ul>'+
+ key('<p>Body O, H a C leží na ose 0 K (−273 °C). Všechny tři stupnice jsou na pravém okraji. Hodnota na stupnici se čte tam, kde pravítko protne okraj.</p>')+
+ task('<p data-r="q"></p><p class="small" data-r="st"></p>','<div class="lmRow"><button type="button" class="pre" data-r="new">Jiná úloha</button></div>'));
+ const scaleV=(M,py)=>M.c.y1-(py-M.mt)/M.H*(M.c.y1-M.c.y0);// hodnota ΔG° na pravém okraji
+ V.th=(o,ctx)=>{if(!cur)return;const TH=VW.TH;const ox=EL.OXI[cur.id];let M;
+  if(cur.ty==='red'){const g=EL.GAS[cur.k];M=EL.draw(o,ctx,{sel:cur.id,unit:'kJ',scale:cur.k,gas:true,shade:false});
+   if(ph>=2){const yv=g.A+g.B*TE-2*R*LN10*cur.lr*TE/1000;const a=M.P(-273,g.A),b=M.P(EL.TMAX,yv);ctx.save();ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=g.col;ctx.lineWidth=2.2;ctx.stroke();ctx.restore();VW.dot0(ctx,b,5,g.col,'#fff',1.6);}
+   if(ph>=3)elCross(ctx,M,ox,[cur.x],TH.acc);}
+  else{M=EL.draw(o,ctx,{sel:cur.id,unit:'kJ',scale:'O2',showO:true,shade:false});elTline(ctx,M,cur.Tc);
+   if(ph>=2){const g=EL.G(ox,cur.Tc+K0);const b=elRuler(ctx,M,0,cur.Tc,g,'#2f6fb3');VW.dot0(ctx,M.P(cur.Tc,g),6.5,'#fff',TH.acc,3);if(ph>=3)TY.tag(ctx,'p*(O₂) ≈ '+p10(Math.round(cur.lp))+' atm',b[0]-8,b[1]+(b[1]>M.mt+M.H-20?-14:14),{align:'right',size:11,col:'#2f6fb3'});}}
+  if(clickP){VW.dot0(ctx,clickP,5,TH.dark?'#ffd43b':'#c92a2a','#fff',1.5);}};
+ const st=()=>{A.q('[data-r="st"]').textContent=A.isDone()?'Úkol je splněný, trénujte libovolně dál. Správně v tomto kole: '+ok+'.':'Správně vyřešeno: '+ok+' z '+NEED+' potřebných.';};
+ const prompt=()=>{const ox=EL.OXI[cur.id],Q=A.q('[data-r="q"]');
+  if(cur.ty==='red'){const g=EL.GAS[cur.k],rx=EL.redRx(ox,cur.k);
+   Q.innerHTML='<b>Od jaké teploty redukuje '+(cur.k==='H2'?'vodík':'oxid uhelnatý')+' s poměrem '+g.sc+' = '+p10(cur.lr)+' oxid '+ox.f+'?</b> ('+rx+')<br>'+(ph===1?'1. Přiložte pravítko: klepněte na stupnici '+g.sc+' vpravo na hodnotu '+p10(cur.lr)+'.':(ph===2?'2. Pravítko vede z bodu '+g.pt+'. Klepněte na jeho průsečík s čarou '+ox.f+'.':'Hotovo: redukce běží asi od <b>'+elR5(cur.x)+'</b>. Nad touto teplotou leží čára '+ox.f+' nad pravítkem.'));}
+  else Q.innerHTML='<b>Jaký je rovnovážný tlak kyslíku nad '+ox.f+' a '+ox.me+' při '+nf(cur.Tc)+' °C?</b><br>'+(ph===1?'1. Klepněte na čáru '+ox.f+' při '+nf(cur.Tc)+' °C (čárkovaná svislice).':(ph===2?'2. Pravítko vede z bodu O přes váš bod. Klepněte na stupnici p*(O₂) vpravo tam, kde ji pravítko protne.':'Hotovo: p*(O₂) ≈ <b>'+p10(Math.round(cur.lp))+' atm</b> (výpočtem '+sci(Math.pow(10,cur.lp))+' atm).'));
+  st();};
+ const say=(h,c)=>{const fb=A.q('.lmTask .lmFb');if(fb){fb.className='lmFb'+(c?' '+c:'');fb.innerHTML=h?'<p>'+h+'</p>':'';}};
+ const next=()=>{let c;for(let i=0;i<30;i++){c=POOL[Math.floor(Math.random()*POOL.length)];if(!last||c.ty!==last.ty||c.id!==last.id)break;}cur=c;last=c;ph=1;clickP=null;prompt();say('');A.draw();};
+ const win=()=>{ph=3;ok++;prompt();if(ok>=NEED)A.done();say('<b>Správně.</b> '+(ok<NEED&&!A.isDone()?'Další úloha za chvíli.':'Další úlohu dostanete tlačítkem „Jiná úloha“.'),'good');if(ok<NEED&&!A.isDone())A.later(next,2200);A.draw();};
+ A.pick((z,type,px)=>{if(type!=='down'||!cur||ph===3)return;const M=A.map();if(!M)return;clickP=px.slice();const nearEdge=px[0]>=M.ml+M.W-14;const ox=EL.OXI[cur.id];
+  if(cur.ty==='red'){const g=EL.GAS[cur.k];
+   if(ph===1){if(!nearEdge){say('Klepněte až na pravý okraj diagramu, na stupnici '+g.sc+'.');A.draw();return;}const yv=scaleV(M,px[1]);const lr=(g.A+g.B*TE-yv)*1000/(2*R*LN10*TE);
+    if(Math.abs(lr-cur.lr)<=0.5){ph=2;clickP=null;prompt();say('Pravítko je přiložené. Teď najděte průsečík.');}else say('Tohle je na stupnici asi '+p10(Math.round(lr))+', hledáte '+p10(cur.lr)+'. Popisky jsou u každé druhé značky.','bad');}
+   else{const T=z[0];if(Math.abs(T-cur.x)<=40)win();else say('Průsečík pravítka s čarou '+ox.f+' leží '+(T<cur.x?'víc vpravo':'víc vlevo')+'. Sledujte barevnou přímku z bodu '+g.pt+'.','bad');}}
+  else{const Tk=cur.Tc+K0,g=EL.G(ox,Tk);
+   if(ph===1){const q=M.P(cur.Tc,g);if(Math.abs(z[0]-cur.Tc)<=40&&Math.abs(px[1]-q[1])<=22){ph=2;clickP=null;prompt();say('Pravítko vede z bodu O přes váš bod. Teď čtěte stupnici vpravo.');}
+    else say(Math.abs(z[0]-cur.Tc)>40?'Hledejte čáru '+ox.f+' na čárkované svislici '+nf(cur.Tc)+' °C.':'To není čára '+ox.f+'. Je zvýrazněná barvou.','bad');}
+   else{if(!nearEdge){say('Klepněte až na pravý okraj, na stupnici p*(O₂).');A.draw();return;}const yv=scaleV(M,px[1]);const lp=yv*1000/(R*TE*LN10);
+    if(Math.abs(lp-cur.lp)<=1)win();else say('Tady je stupnice asi na '+p10(Math.round(lp))+'. Pravítko ji protíná '+(lp>cur.lp?'níž':'výš')+'. Popisek je u každé čtvrté značky, mezi nimi počítejte po jedné.','bad');}}
+  A.draw();});
+ A.q('[data-r="new"]').addEventListener('click',next);next();A.hint('Klepněte do diagramu');}},
+
+/* ---------- 9. Otázka u zkoušky ---------- */
+{id:'el-zkouska',ch:13,t:'Otázka u zkoušky: vodík a Cr₂O₃',mount(A){A.view('th');const V=A.V;const {K0,nf,p10}=TY;
+ let st=0;const seen=new Set([0]);const x=lr=>EL.feas(EL.OXI.Cr2O3,'H2',lr).xs[0];
+ const g1=EL.G(EL.OXI.Cr2O3,1000+K0),h1=EL.Gg('H2',1000+K0);
+ const ST=[
+  ['Reakce','<p>Napište redukci a přepočtěte ji na 1 mol O₂:</p><p class="eq" style="font-size:17px">Cr₂O₃ + 3 H₂ → 2 Cr + 3 H₂O &nbsp; (a)<br>2/3 Cr₂O₃ + 2 H₂ → 4/3 Cr + 2 H₂O</p><p>V diagramu najdete dvě dílčí reakce: 4/3 Cr + O₂ → 2/3 Cr₂O₃ (b) a 2 H₂ + O₂ → 2 H₂O (c). Platí (a) = (c) − (b), takže Δ<sub>a</sub>G° = Δ<sub>c</sub>G° − Δ<sub>b</sub>G°.</p>'],
+  ['Porovnejte čáry','<p>Čára H₂O leží <b>v celém diagramu nad</b> čárou Cr₂O₃. Například při 1000 °C: Δ<sub>a</sub>G° = '+nf(h1)+' − ('+nf(g1)+') = <b>+'+nf(h1-g1)+' kJ</b>. Vodík s poměrem H₂/H₂O = 1 tedy Cr₂O₃ <b>neredukuje při žádné teplotě</b>, oxid chromitý je stálejší než voda.</p>'],
+  ['Pravítko z bodu H','<p>Pro směs neplatí standardní stav: ΔG = ΔG°(H₂O) + 2RT·ln(p(H₂O)/p(H₂)). S přebytkem vodíku se čára H₂O otáčí kolem bodu <b>H</b> (0 K) dolů. Spojte bod H s hodnotou 10⁴ na stupnici H₂/H₂O. Pravítko protne čáru Cr₂O₃ asi při <b>'+elR5(x(4))+'</b>: nad touto teplotou vodík s poměrem 10⁴ oxid redukuje.</p>'],
+  ['Čím sušší, tím níž','<table class="lmTable"><tr><td>H₂/H₂O</td><td>redukce běží od</td></tr>'+[2,3,4,5,6].map(lr=>'<tr><td>'+p10(lr)+'</td><td>asi '+elR5(x(lr))+'</td></tr>').join('')+'</table><p>Čím je vodík sušší (větší poměr H₂/H₂O), tím nižší teplota stačí. Cr₂O₃ se tedy vodíkem redukuje jen <b>velmi suchým vodíkem za vysoké teploty</b>.</p>'],
+  ['Co napsat','<ol class="lmOl"><li>Rovnice (a), (b), (c) a vztah Δ<sub>a</sub>G° = Δ<sub>c</sub>G° − Δ<sub>b</sub>G°.</li><li>Náčrt: čáry Cr₂O₃ a H₂O, bod H, stupnice H₂/H₂O a pravítko.</li><li>Závěr: při poměru 1 : 1 redukce neběží, čára H₂O je nad čárou Cr₂O₃. Při H₂/H₂O = 10⁴ běží asi od '+elR5(x(4))+' (čtěte z diagramu, který dostanete).</li><li>Obecně: redukce běží, kde čára oxidu leží nad čárou redukovadla, tj. Δ<sub>a</sub>G &lt; 0.</li></ol>']];
+ A.set(head(A)+'<p>Typická teoretická otázka: <b>Od které teploty se bude oxid chromitý redukovat vodíkem?</b> Projděte odpověď po krocích, diagram vlevo se mění s nimi.</p>'+
+ '<div class="lmRow"><button type="button" class="pre" data-r="prev">← Předchozí</button><button type="button" class="pre" data-r="next">Další krok →</button></div><div class="lmLive" data-r="live"></div>'+
+ key('<p>Odpověď „od teploty průsečíku čar“ tady nestačí: čáry Cr₂O₃ a H₂O se v diagramu neprotnou. Rozhoduje <b>poměr H₂/H₂O</b>, a ten se čte pravítkem z bodu H.</p>')+
+ task(subs([['a','projděte všech pět kroků'],['b','závěr']])+'<p style="margin-top:8px">Jak zní správný závěr?</p><div data-r="mc"></div>'));
+ V.th=(o,ctx)=>{const TH=VW.TH;const lr=st>=2?4:0;const M=EL.draw(o,ctx,{sel:'Cr2O3',unit:'kJ',red:'H2',lr,scale:st>=2?'H2':null,only:['Cr2O3'],shade:false});const ox=EL.OXI.Cr2O3;
+  if(st===1){elTline(ctx,M,1000);const a=M.P(1000,g1),b=M.P(1000,h1);ctx.save();ctx.beginPath();ctx.moveTo(a[0],a[1]-7);ctx.lineTo(b[0],b[1]+9);ctx.strokeStyle=TY.ink();ctx.lineWidth=2;ctx.stroke();ctx.restore();VW.arrowHead(ctx,[b[0],b[1]+6],[0,-1],11,TY.ink());TY.tag(ctx,'ΔG°(a) = +'+nf(h1-g1)+' kJ',a[0]+10,(a[1]+b[1])/2,{align:'left',size:11.5});VW.dot0(ctx,a,6,'#fff',TH.acc,3);}
+  if(st===3){TY.clip(ctx,M,M.ml);for(const l of [2,3,5,6]){const pts=[];for(let t=0;t<=2200;t+=20)pts.push([t,EL.Gg('H2',t+K0,l)]);TY.path(ctx,M,pts);TY.stroke(ctx,EL.GAS.H2.col,1.3,[4,3],0.75);}ctx.restore();for(const l of [2,3,5,6])elCross(ctx,M,ox,[x(l)]);}
+  if(st>=2)elCross(ctx,M,ox,[x(4)],TH.acc);};
+ const upd=()=>{A.q('[data-r="live"]').innerHTML='<p><b>Krok '+(st+1)+' z 5: '+ST[st][0]+'</b></p>'+ST[st][1];A.q('[data-r="prev"]').disabled=st===0;A.q('[data-r="next"]').disabled=st===ST.length-1;if(seen.size===ST.length)A.sub('a');A.draw();};
+ A.q('[data-r="prev"]').addEventListener('click',()=>{st=Math.max(0,st-1);upd();});A.q('[data-r="next"]').addEventListener('click',()=>{st=Math.min(ST.length-1,st+1);seen.add(st);upd();});
+ A.arrows(dx=>{st=Math.max(0,Math.min(ST.length-1,st+dx));seen.add(st);upd();});
+ mcq(A,A.q('[data-r="mc"]'),{opts:[{t:'Při poměru 1 : 1 neredukuje; suchý vodík (např. H₂/H₂O = 10⁴) redukuje asi od '+elR5(x(4)),ok:true},{t:'Vodík redukuje Cr₂O₃ od teploty průsečíku čar Cr₂O₃ a H₂O',why:'Čáry Cr₂O₃ a H₂O se v diagramu neprotínají.'},{t:'Vodík Cr₂O₃ neredukuje nikdy, jeho čára je výš',why:'Za standardních podmínek ne, ale s přebytkem vodíku ano: čára se pootočí kolem bodu H dolů.'},{t:'Čím vlhčí vodík, tím nižší teplota stačí',why:'Obráceně: vodní pára posouvá rovnováhu zpět k oxidu.'}],why:'Rozhoduje poměr H₂/H₂O. Pravítko z bodu H přes hodnotu poměru protne čáru Cr₂O₃ v hraniční teplotě.',solved:A.isDone(),onOk:()=>A.sub('b')});
+ upd();A.hint('Šipkami nebo tlačítky mezi kroky');}},
+
+/* ---------- 10. Test ---------- */
+{id:'el-test',ch:13,t:'Ellinghamovy diagramy nanečisto',ls:['lmElBest'],mount(A){A.view('th');const V=A.V;const {K0,nf,p10}=TY;
+ const O=EL.OXI,xC=id=>elX(elGo(id),T=>EL.Gg('C1',T)),xHC=elX(T=>EL.Gg('H2',T),T=>EL.Gg('CO',T));
+ const xAg=elX(elGo('Ag2O'),()=>0),xAgA=elX(elGo('Ag2O'),T=>TY.R*T*Math.log(0.21)/1000),xMA=elX(elGo('MgO'),elGo('Al2O3')),xZH=EL.feas(O.ZnO,'H2',0).xs[0],xCr=lr=>EL.feas(O.Cr2O3,'H2',lr).xs[0];
+ const lpCu=Math.round(EL.G(O.Cu2O,1000+K0)*1000/(TY.R*(1000+K0)*Math.LN10));
+ const Q=[
+  [{sel:'SiO2'},'Které oxidy jsou při 1000 °C stálejší než SiO₂?',[['CaO, MgO, ZrO₂, Al₂O₃ a TiO₂',1],['FeO, NiO a Cu₂O','Tyto čáry leží nad SiO₂, oxidy jsou méně stálé.'],['Cr₂O₃ a MnO','Jejich čáry leží nad SiO₂.']]],
+  [{sel:'Ag2O'},'Od jaké teploty se Ag₂O za p(O₂) = 1 atm rozkládá?',[['asi od '+elR5(xAg),1],['asi od '+nf(Math.round((xAg+K0)/10)*10)+' °C','To je stejné číslo v kelvinech.'],['asi od 1000 °C','Čára Ag₂O protne ΔG° = 0 mnohem dřív.'],['nikdy','Čára Ag₂O je nejvýš a brzy přejde nad nulu.']]],
+  [{sel:'Ag2O',air:true},'Na vzduchu se Ag₂O rozkládá:',[['už od asi '+elR5(xAgA)+', níž než v čistém kyslíku',1],['až nad '+elR5(xAg),'To platí pro p(O₂) = 1 atm. Na vzduchu je p(O₂) jen 0,21 atm.'],['nikdy, vzduch oxid chrání','Méně kyslíku rozkladu naopak pomáhá.']]],
+  [{sel:'Cu2O',scale:'O2',showO:true},'Jaký je rovnovážný tlak kyslíku nad Cu₂O a Cu při 1000 °C?',[['asi '+p10(lpCu)+' atm',1],['asi 10⁻¹⁰ atm','To platí pro NiO.'],['asi 10⁻¹⁶ atm','To platí pro FeO.'],['0,21 atm','To je tlak kyslíku ve vzduchu.']]],
+  [{only:[],cLines:true},'Nad kterou teplotou je v rovnováze s uhlíkem stálejší CO než CO₂?',[['asi 700 °C (v přednášce 720 °C)',1],['asi 250 °C','To je průsečík NiO s čarou C → CO₂.'],['asi 1550 °C','To je redukce SiO₂ uhlíkem podle přednášky.']]],
+  [{sel:'SiO2',red:'C',shade:false},'Od jaké teploty redukuje uhlík SiO₂ (podle těchto dat)?',[['asi od '+elR5(xC('SiO2')),1],['asi od '+elR5(EL.TB),'To je Boudouardova rovnováha.'],['asi od '+elR5(xC('Cr2O3')),'To platí pro Cr₂O₃.'],['nikdy','Klesající čára CO čáru SiO₂ protne.']]],
+  [{sel:'ZnO',red:'C',shade:false},'Od jaké teploty redukuje uhlík ZnO?',[['asi od '+elR5(xC('ZnO')),1],['asi od 420 °C','To je tání zinku (zlom M).'],['asi od 907 °C','To je var zinku (zlom B).'],['nikdy','Čára ZnO po varu zinku prudce stoupá a čáru CO protne.']]],
+  [{sel:'ZnO',red:'H2',lr:0,shade:false},'Vodík s poměrem H₂/H₂O = 1 redukuje ZnO:',[['nad asi '+elR5(xZH),1],['pod asi '+elR5(xZH),'Pod průsečíkem leží čára ZnO pod čárou H₂O, oxid je stálejší.'],['při každé teplotě','Za nízké teploty je ZnO stálejší než voda.'],['nikdy','Po varu zinku čára ZnO prudce stoupá a čáru H₂O protne.']]],
+  [{only:[],gas:true},'Které redukovadlo je při poměru 1 : 1 silnější pod asi '+elR5(xHC)+'?',[['CO, jeho čára tam leží níž',1],['H₂, jeho čára tam leží níž','Pod průsečíkem je níž čára CO₂. Nad ním je to naopak.'],['obě stejně','Stejně silná jsou jen v průsečíku.']]],
+  [{only:[],cLines:true},'Proč je čára C + O₂ → CO₂ skoro vodorovná?',[['Počet molů plynu se nemění, ΔS° ≈ 0',1],['ΔH° je nulové','ΔH° je asi −394 kJ, to je poloha čáry, ne sklon.'],['CO₂ je plyn','Plyn je i O₂. Rozhoduje změna počtu molů plynu.']]],
+  [{sel:'MgO',hl:['ZnO']},'Kov taje nebo vře. Jak se změní sklon čáry jeho oxidu?',[['Zvětší se, čára zestrmí',1],['Zmenší se, čára zplochá','To platí pro tání oxidu.'],['Nezmění se','Entropie kovu skokem vzroste, ve sklonu se to projeví.']]],
+  [{sel:'Al2O3',red:'MgO',shade:false},'Hořčík redukuje Al₂O₃:',[['jen pod asi '+elR5(xMA),1],['při každé teplotě','Čáry se protnou, nad průsečíkem je stálejší Al₂O₃.'],['jen nad '+elR5(xMA),'Obráceně.'],['nikdy','Pod průsečíkem leží čára MgO níž.']]],
+  [{sel:'Cr2O3',red:'Al2O3',shade:false},'Δ<sub>r</sub>G° reakce 4/3 Al + 2/3 Cr₂O₃ → 2/3 Al₂O₃ + 4/3 Cr je v diagramu:',[['svislá vzdálenost čar Al₂O₃ a Cr₂O₃ (záporná)',1],['průsečík obou čar','V průsečíku je Δ<sub>r</sub>G° = 0, to je rovnováha.'],['součet obou čar','Výměnná reakce je rozdíl, ne součet.']]],
+  [{sel:'MnO',scale:'H2'},'Jak zjistíte poměr H₂/H₂O v rovnováze s oxidem při dané teplotě?',[['Přímka z bodu H přes bod na čáře oxidu až na stupnici H₂/H₂O',1],['Přímka z bodu O přes bod na čáře oxidu','To je stupnice p*(O₂).'],['Průsečík čáry oxidu s ΔG° = 0','To je rozklad oxidu za 1 atm O₂.']]],
+  [{sel:'Cr2O3',red:'H2',lr:4,scale:'H2',shade:false},'Vodík s poměrem H₂/H₂O = 10⁴ redukuje Cr₂O₃ asi od:',[['asi '+elR5(xCr(4)),1],['asi '+elR5(xCr(3)),'To platí pro 10³.'],['asi '+elR5(xCr(5)),'To platí pro 10⁵.'],['nikdy','S takovým přebytkem vodíku redukce běží.']]],
+  [{sel:'Ag2O'},'Co znamená, že čára oxidu protne osu ΔG° = 0?',[['Nad touto teplotou se oxid za p(O₂) = 1 atm rozkládá',1],['Oxid taje','Tání je zlom M, ne průsečík s nulou.'],['Oxid je nejstálejší','Nejstálejší oxidy mají čáry nejníž.']]],
+  [{sel:'FeO',red:'CO',lr:0,scale:'CO',shade:false},'Proč je ve vysoké peci potřeba přebytek CO (CO/CO₂ &gt; 1), aby se FeO redukoval?',[['Za vysoké teploty leží čára CO₂ nad čárou FeO; přebytek CO ji pootočí kolem bodu C dolů',1],['CO s FeO nereaguje','Reaguje, jen rovnováha vyžaduje přebytek CO.'],['Přebytek CO₂ by redukci urychlil','CO₂ je produkt, posouvá rovnováhu zpět k oxidu.']]],
+  [{sel:'NiO'},'Proč se reakce v diagramu vztahují na 1 mol O₂?',[['Aby rozdíl dvou čar byl ΔG° výměnné reakce',1],['Protože každý oxid má jeden atom kyslíku','Al₂O₃ má tři, SiO₂ dva.'],['Aby čáry byly rovnoběžné','Rovnoběžné jsou kvůli podobnému ΔS°, ne kvůli přepočtu.']]]];
+ let set=[],k=0,score=0,best=LS.get('lmElBest',0),cfg=null;const NQ=8;
+ A.set(head(A)+'<p>Osm náhodných otázek z celé kapitoly. Vlevo je diagram, ze kterého odpověď přečtete (bez nápovědy průsečíků). Úkol je splněný při 6 a více správných odpovědích napoprvé.</p><div class="lmLive"><p>Skóre: <span class="lmScore" data-r="sc"></span> · nejlepší: <span class="lmScore" data-r="best"></span></p></div>'+task('<p data-r="q"></p><div data-r="mc"></div>','<div class="lmRow"><button type="button" class="pre" data-r="new">Nový test</button></div>'));
+ V.th=(o,ctx)=>{EL.draw(o,ctx,Object.assign({unit:'kJ'},cfg||{gas:true,cLines:true}));};
+ const ask=()=>{const box=A.q('[data-r="mc"]');if(k>=NQ){cfg=null;A.draw();A.q('[data-r="q"]').innerHTML='<b>Hotovo: '+score+' z '+NQ+'.</b> '+(score>=6?'Výborně, Ellinghamovy diagramy sedí.':'Projděte si kroky, kde jste chybovali, a zkuste nový test.');box.innerHTML='';if(score>best){best=score;LS.set('lmElBest',best);}A.q('[data-r="best"]').textContent=best+' z '+NQ;if(score>=6)A.done();return;}
+  const [c,q,opts]=set[k];cfg=c;A.draw();A.q('[data-r="q"]').innerHTML='<b>'+(k+1)+' z '+NQ+'.</b> '+q;let first=true;
+  mcq(A,box,{opts:opts.map(([t,ok])=>ok===1?{t,ok:true}:{t,why:ok}),onBad:()=>{first=false;},onOk:()=>{if(first)score++;A.q('[data-r="sc"]').textContent=score+' z '+NQ;k++;A.later(ask,1100);}});};
+ const start=()=>{set=shuffle(Q.slice()).slice(0,NQ);k=0;score=0;A.q('[data-r="sc"]').textContent='0 z '+NQ;A.q('[data-r="best"]').textContent=best+' z '+NQ;ask();};
+ A.q('[data-r="new"]').addEventListener('click',start);start();}}
+];
+/* nová kapitola za „Teorie“; kroky o Richardsonově diagramu se do ní přesunou */
+CH.splice(13,0,'Ellinghamovy diagramy');STEPS.forEach(s=>{if(s.ch>=13)s.ch++;});
+{const pull=id=>{const i=STEPS.findIndex(s=>s.id===id);if(i<0)return null;const s=STEPS.splice(i,1)[0];s.ch=13;return s;};
+ const [sR,sD,sB]=['th-rich','th-red','th-boud'].map(pull);const E=EL_STEPS;
+ if(sR)sR.t='Stálost oxidů a tlak kyslíku p*(O₂)';
+ insBefore('tahak',[E[0],E[1],E[2],sR,E[3],sD,sB,E[4],E[5],E[6]].filter(Boolean));}
 
 /* ===== Mód učení: okno průvodce, navigace, ukládání postupu ===== */
 const HASH='#mod-uceni';
