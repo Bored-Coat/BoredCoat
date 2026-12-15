@@ -34,7 +34,7 @@ Popisy převzaté z README jednotlivých projektů, v pořadí jako na úvodní 
 
 ### 1. Fázové rovnováhy
 
-[Otevřít na webu](https://boredcoat.cz/fazove-diagramy/) · složka [`fazove-diagramy/`](fazove-diagramy/) · [licence](fazove-diagramy/LICENCE) · verze 1.0 (14. 12. 2026)
+[Otevřít na webu](https://boredcoat.cz/fazove-diagramy/) · složka [`fazove-diagramy/`](fazove-diagramy/) · [licence](fazove-diagramy/LICENCE) · verze 1.2 (16. 12. 2026)
 
 Interaktivní výuková stránka o fázových diagramech podle kurzu **Fázové rovnováhy anorganických
 materiálů (MC_FRAM 26/27Z)** na Fakultě chemické VUT v Brně. Autoři kurzu: prof. Ing. Petr Ptáček, Ph.D.,
@@ -49,7 +49,13 @@ Interaktivní zpracování: Matěj Janků s pomocí nástroje Claude.
 - ternární tuhé roztoky, Van't Hoffovy diagramy
 - kvaternární systémy (tetraedr, rozložená síť)
 - reálný systém MgO–Al₂O₃–SiO₂
-- mód učení: průvodce pro začátečníky s úkoly a zkouškou nanečisto
+- teorie ke zkoušce: chemický potenciál a fázové pravidlo, Clapeyronova a Clausiova–Clapeyronova rovnice,
+  přeměny 1. a 2. řádu, modifikační přeměny, tepelný rozklad, transportní reakce,
+  Le Chatelierova–Schröderova rovnice
+- Ellinghamovy (Richardsonovy) diagramy: stálost oxidů, tlak kyslíku p*(O₂), redukce vodíkem, CO,
+  uhlíkem (Boudouardova reakce) i kovem, stupnice H₂/H₂O a CO/CO₂ s pravítkem; čáry ze skutečných
+  termodynamických dat (NIST-JANAF, NBS)
+- mód učení: průvodce pro začátečníky s úkoly, teorií ke zkoušce a zkouškou nanečisto
 
 Každá sekce má vlastní adresu, např. `boredcoat.cz/fazove-diagramy/#ternarni-systemy`.
 
