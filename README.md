@@ -7,7 +7,8 @@ Osobní web Matěje Janků. Úvodní stránka domény [boredcoat.cz](https://bor
 - [Struktura](#struktura)
 - [Projekty](#projekty)
   1. [Fázové rovnováhy](#p-fazove-diagramy) · [otevřít](https://boredcoat.cz/fazove-diagramy/) · [složka](fazove-diagramy/)
-  2. [4D generátor](#p-bilayer-gcode) · [otevřít](https://boredcoat.cz/bilayer-gcode/) · [složka](bilayer-gcode/)
+  2. [Kovy II](#p-kovy-ii) · [otevřít](https://boredcoat.cz/kovy-ii/) · [složka](kovy-ii/)
+  3. [4D generátor](#p-bilayer-gcode) · [otevřít](https://boredcoat.cz/bilayer-gcode/) · [složka](bilayer-gcode/)
      - [Using it](#p-bilayer-gcode-using)
      - [Files](#p-bilayer-gcode-files)
      - [What the G-code assumes](#p-bilayer-gcode-assumes)
@@ -22,6 +23,7 @@ Osobní web Matěje Janků. Úvodní stránka domény [boredcoat.cz](https://bor
 | `CNAME` | vlastní doména pro GitHub Pages, **nemazat** |
 | `README.md` | tento popis |
 | [`fazove-diagramy/`](fazove-diagramy/) | [Fázové rovnováhy](#p-fazove-diagramy): interaktivní 3D fázové diagramy podle kurzu FCH VUT v Brně, zveřejněné se svolením garanta, běží na `boredcoat.cz/fazove-diagramy/` (**mimo licenci MIT**) |
+| [`kovy-ii/`](kovy-ii/) | [Kovy II](#p-kovy-ii): kartičky a písemka nanečisto na zkoušku z předmětu Kovy II (FCH VUT v Brně), postup se ukládá v prohlížeči, běží na `boredcoat.cz/kovy-ii/` (texty a obrázky **mimo licenci MIT**) |
 | [`bilayer-gcode/`](bilayer-gcode/) | [4D generátor](#p-bilayer-gcode): G-code pro dvouvrstvé hydrogelové vzorky, pásky i válce, s výplní z čar nebo gyroidu, i víc kopií najednou (CELLINK BIO X), běží na `boredcoat.cz/bilayer-gcode/` |
 
 Další projekty se přidávají jako podsložky, např. `boredcoat.cz/nazev-projektu/`. Každý nový projekt dostane řádek v tabulce, položku v obsahu a vlastní sekci pod [Projekty](#projekty).
@@ -79,9 +81,54 @@ které mají vlastní licence.
 
 [↑ zpět na obsah](#obsah)
 
+<a name="p-kovy-ii"></a>
+
+### 2. Kovy II
+
+[Otevřít na webu](https://boredcoat.cz/kovy-ii/) · složka [`kovy-ii/`](kovy-ii/) · verze 1.0 (26. 12. 2026)
+
+Učení na písemnou zkoušku z předmětu **Kovy II** na Fakultě chemické VUT v Brně. Vychází ze slovníku
+pojmů k předmětu (131 hesel). Texty jsou přeformulované a obrázky nově nakreslené, není to oficiální
+materiál předmětu. Vytvořil Matěj Janků s pomocí nástroje Claude.
+
+**Části stránky**
+
+- **Učení:** kartičky se všemi pojmy v 11 tématech. Po odkrytí odpovědi se odškrtává, co v ní zaznělo,
+  a podle známky (nevím, zhruba, umím) se pojem vrátí ještě týž den, nebo až za 1 až 30 dní. Po zadání
+  data zkoušky se nové pojmy rozloží tak, aby se všechno naposledy zopakovalo v posledních třech dnech.
+- **Písemka:** vylosuje 3, 5 nebo 10 pojmů, odpovědi se píšou na stránku nebo na papír a opravují se
+  podle seznamu bodů.
+- **Test:** otázky s výběrem odpovědi, u každé je hned vysvětlení.
+- **Diagramy:** Fe–Fe₃C s popisem po klepnutí a slepou mapou, TTT diagram a další obrázky.
+- **Slovník:** všechny pojmy s vyhledáváním, funguje i bez diakritiky.
+
+Kde se podklady rozcházejí mezi sebou nebo s literaturou (třeba teplota A₄), je u pojmu poznámka.
+
+**Ukládání postupu**
+
+Postup je jen v `localStorage` prohlížeče, každý má svůj a nikam se neposílá. Na jiné zařízení se
+přenáší odkazem nebo QR kódem (Učení, část „uložený postup“).
+
+**Soubory**
+
+| Soubor | Účel |
+|---|---|
+| `index.html` | celá stránka v jednom souboru včetně písem, bez závislostí |
+| `sw.js` | uloží stránku po prvním otevření, aby fungovala i bez signálu; se signálem se vždy načte nová verze |
+
+**Úpravy obsahu**
+
+Pojmy jsou v `index.html` pod komentářem `POJMY`, otázky do testu pod `OTÁZKY DO RYCHLÉHO TESTU`.
+Číslo pojmu `n` se nesmí měnit ani použít znovu, je na něj navázaný uložený postup všech uživatelů.
+
+**Licence:** kód stránky MIT. Texty a obrázky vycházejí z výukového materiálu předmětu a pod MIT
+**nespadají**. Vložená písma Commissioner a JetBrains Mono mají licenci SIL OFL 1.1.
+
+[↑ zpět na obsah](#obsah)
+
 <a name="p-bilayer-gcode"></a>
 
-### 2. 4D generátor
+### 3. 4D generátor
 
 [Otevřít na webu](https://boredcoat.cz/bilayer-gcode/) · složka [`bilayer-gcode/`](bilayer-gcode/) · [původní README](bilayer-gcode/README.md)
 
@@ -192,5 +239,7 @@ the `tests` folder.
 - `fazove-diagramy/`: **mimo licenci MIT.** Obsah vychází z materiálů kurzu FCH VUT
   a je použit se svolením garanta, viz [fazove-diagramy/LICENCE](fazove-diagramy/LICENCE).
   Knihovny ve `fazove-diagramy/vendor/` mají vlastní licence (three.js: MIT, písma: SIL OFL).
+- `kovy-ii/`: kód stránky MIT. Texty a obrázky **mimo licenci MIT**, vycházejí ze slovníku pojmů
+  k předmětu Kovy II (FCH VUT). Vložená písma Commissioner a JetBrains Mono: SIL OFL 1.1.
 
 [↑ zpět na obsah](#obsah)
